@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
 } from "embla-carousel-react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -88,17 +88,28 @@ function Carousel({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (!(event.target as Element).closest('[data-slot="carousel-content"]'))
-        return;
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        scrollPrev();
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        scrollNext();
-      }
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const current = (event.target as Element).closest(
+        '[data-slot="carousel-item"]',
+      );
+      if (!current) return;
+      event.preventDefault();
+      const forward = event.key === "ArrowRight";
+      const sibling = forward
+        ? current.nextElementSibling
+        : current.previousElementSibling;
+      const target = sibling?.querySelector<HTMLElement>(
+        "button:enabled, a[href]",
+      );
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      const bounds = api?.rootNode().getBoundingClientRect();
+      const card = target.getBoundingClientRect();
+      // Keep the focus outline on screen even during repeated key presses.
+      if (bounds && card.right > bounds.right + 1) api?.scrollNext(true);
+      if (bounds && card.left < bounds.left - 1) api?.scrollPrev(true);
     },
-    [scrollPrev, scrollNext],
+    [api],
   );
 
   React.useEffect(() => {
@@ -197,7 +208,7 @@ function CarouselPrevious({
       onClick={scrollPrev}
       {...props}
     >
-      <ArrowLeft />
+      <ChevronLeft strokeWidth={1.6} />
       <span className="sr-only">Предыдущий кадр</span>
     </Button>
   );
@@ -227,7 +238,7 @@ function CarouselNext({
       onClick={scrollNext}
       {...props}
     >
-      <ArrowRight />
+      <ChevronRight strokeWidth={1.6} />
       <span className="sr-only">Следующий кадр</span>
     </Button>
   );

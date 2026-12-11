@@ -26,30 +26,32 @@
   flex-direction: column;
   align-items: flex-start;
   padding: calc(var(--inset) * 0.8) var(--inset) var(--inset);
-  min-height: clamp(27rem, 62svh, 40rem);
+  min-height: clamp(27rem, 62svh, 46rem);
   touch-action: pan-y pinch-zoom;
 }
-.art,
+.filmstrip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: -1;
+  user-select: none;
+}
+.art {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+}
 .art::after {
   position: absolute;
   inset: 0;
 }
-.art {
-  z-index: -1;
-  animation: reveal 0.38s ease-out;
-}
-@keyframes reveal {
-  from {
-    opacity: 0.64;
-  }
-}
 .art img {
   object-position: 68% 34%;
 }
-.frame[data-film="interstellar"] img {
+.art[data-art="interstellar"] img {
   object-position: 71% 28%;
 }
-.frame[data-film="batman"] img {
+.art[data-art="batman"] img {
   object-position: 52% 30%;
 }
 .art::after {
@@ -152,7 +154,7 @@
 .pager button:hover {
   opacity: 1;
 }
-.frame[data-film="interstellar"] .art::after {
+.art[data-art="interstellar"]::after {
   background-color: color-mix(in srgb, var(--background) 18%, transparent);
 }
 @media (min-width: 640px) and (max-width: 950px) {

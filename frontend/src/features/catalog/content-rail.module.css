@@ -1,41 +1,144 @@
-.bleed {
-  --edge: var(--spacing-gutter);
+.track {
+  --edge: 0px;
+  --gap: 12px;
+  --columns: 2.2;
+  --step: calc((100cqw + var(--gap)) / var(--columns));
+  --center: calc((var(--step) - var(--gap)) * 3 / 4);
+  position: relative;
   margin-inline: calc(-1 * var(--edge));
   padding-inline: var(--edge);
   overflow: clip;
 }
+.bleed {
+  --edge: var(--spacing-gutter);
+}
+.bleed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    var(--scrim),
+    var(--clear) var(--edge),
+    var(--clear) calc(100% - var(--edge)),
+    var(--scrim)
+  );
+}
+.wide {
+  --columns: 1.22;
+  --center: calc((var(--step) - var(--gap)) * 9 / 32);
+}
+@container (min-width:28rem) {
+  .track {
+    --columns: 3.2;
+  }
+  .wide {
+    --columns: 2.15;
+  }
+}
+@container (min-width:42rem) {
+  .track {
+    --columns: 4;
+    --gap: 16px;
+  }
+  .wide {
+    --columns: 2.15;
+  }
+}
+@container (min-width:48rem) {
+  .wide {
+    --columns: 3;
+  }
+}
+@container (min-width:56rem) {
+  .track {
+    --columns: 5;
+  }
+  .wide {
+    --columns: 3;
+  }
+}
+@container (min-width:72rem) {
+  .track {
+    --columns: 6;
+  }
+  .wide {
+    --columns: 4;
+  }
+}
+@container (min-width:98rem) {
+  .track {
+    --columns: 7;
+  }
+  .wide {
+    --columns: 5;
+  }
+}
+@container (min-width:128rem) {
+  .track {
+    --columns: 9;
+  }
+  .wide {
+    --columns: 6;
+  }
+}
 
-.bleed [data-slot="carousel-content"] {
+.track [data-slot="carousel-content"] {
   overflow: visible;
+  touch-action: pan-y pinch-zoom;
 }
-
-.bleed [data-slot="carousel-item"] > * {
-  transition: opacity 180ms ease;
+.slides {
+  margin-left: calc(-1 * var(--gap));
+  user-select: none;
 }
-
-.bleed [data-preview]:not(:focus-visible) {
-  opacity: 0.48;
+.item {
+  flex-basis: var(--step);
+  padding-left: var(--gap);
 }
-
 .bleed [data-preview]:not(:focus-visible) [data-caption] {
   opacity: 0;
 }
 
-/* Beyond the page width, let the preview dissolve into the empty margin. */
-@media (min-width: 1601px) {
-  .bleed {
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      currentColor var(--edge),
-      currentColor calc(100% - var(--edge)),
-      transparent
-    );
-  }
+/* Place the controls against the artwork, independent of caption height. */
+.track .arrow {
+  position: absolute;
+  z-index: 1;
+  top: var(--center);
+  width: clamp(44px, 3vw, 60px);
+  height: clamp(60px, 4.5vw, 84px);
+  border-radius: var(--radius-panel);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--background-raised) 64%, transparent);
+  backdrop-filter: blur(16px) saturate(120%);
+  box-shadow: var(--shadow-glint);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    background-color 160ms ease,
+    scale 120ms ease;
 }
-
-@media (min-width: 1664px) {
-  .bleed {
-    --edge: 80px;
+.arrow[data-slot="carousel-previous"] {
+  left: 8px;
+}
+.arrow[data-slot="carousel-next"] {
+  right: 8px;
+}
+.track .arrow svg {
+  width: 32px;
+  height: 32px;
+}
+.track .arrow:hover {
+  background-color: var(--glass);
+}
+.track:has(:focus-visible) .arrow:enabled {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (any-hover: hover) {
+  .track:hover .arrow:enabled {
+    opacity: 1;
+    pointer-events: auto;
   }
 }

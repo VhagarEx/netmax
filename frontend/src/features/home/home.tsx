@@ -29,13 +29,15 @@ const collections = [
       "madmax",
       "martian",
       "mitty",
+      "parasite",
+      "whiplash",
     ),
   },
   {
     heading: "С высоким рейтингом",
     wide: false,
     movies: titles
-      .filter((movie) => movie.rating >= 8.2)
+      .filter((movie) => movie.rating >= 8.1)
       .sort((a, b) => b.rating - a.rating),
   },
   {

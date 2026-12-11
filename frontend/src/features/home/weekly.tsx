@@ -1,5 +1,7 @@
 "use client";
-import { useRef, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import { useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Artwork, TitleMetadata } from "@/features/catalog/media";
@@ -35,12 +37,31 @@ export function Weekly({
   movies: Title[];
   onOpen: (movie: Title) => void;
 }) {
-  const [index, setIndex] = useState(0);
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const reduced = useReducedMotion();
+  const [viewport, api] = useEmblaCarousel({
+    loop: true,
+    duration: reduced ? 0 : 24,
+    watchDrag: (_, event) =>
+      !(event.target instanceof Element && event.target.closest("button, a")),
+  });
+  const subscribe = useCallback(
+    (notify: () => void) => {
+      api?.on("select", notify).on("reInit", notify);
+      return () => {
+        api?.off("select", notify).off("reInit", notify);
+      };
+    },
+    [api],
+  );
+  const index = useSyncExternalStore(
+    subscribe,
+    () => api?.selectedScrollSnap() ?? 0,
+    () => 0,
+  );
   const movie = movies[index];
-  const src = "/weekly/" + movie.slug + ".jpg";
   function shift(step: number) {
-    setIndex((i) => (i + step + movies.length) % movies.length);
+    if (step > 0) api?.scrollNext();
+    else api?.scrollPrev();
   }
   return (
     <section
@@ -53,34 +74,26 @@ export function Weekly({
           shift(event.key === "ArrowRight" ? 1 : -1);
         }
       }}
-      onTouchStart={(event) => {
-        const touch = event.touches[0];
-        start.current =
-          event.touches.length === 1
-            ? { x: touch.clientX, y: touch.clientY }
-            : null;
-      }}
-      onTouchEnd={(event) => {
-        if (!start.current) return;
-        const touch = event.changedTouches[0];
-        const dx = touch.clientX - start.current.x;
-        const dy = touch.clientY - start.current.y;
-        start.current = null;
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)
-          shift(dx < 0 ? 1 : -1);
-      }}
     >
       <div className={styles.glow} aria-hidden>
-        <Artwork src={src} priority sizes="160px" />
+        <Artwork
+          src={"/weekly/" + movie.slug + ".jpg"}
+          priority
+          sizes="160px"
+        />
       </div>
       <div className="shell">
-        <div className={styles.frame} data-film={movie.slug}>
-          <div className={styles.art} key={movie.slug}>
-            <Artwork
-              src={src}
-              priority
-              sizes="(max-width: 640px) 185vw, (max-width: 1600px) 100vw, 1472px"
-            />
+        <div ref={viewport} className={styles.frame} data-film={movie.slug}>
+          <div className={styles.filmstrip} aria-hidden>
+            {movies.map((film, i) => (
+              <div className={styles.art} key={film.id} data-art={film.slug}>
+                <Artwork
+                  src={"/weekly/" + film.slug + ".jpg"}
+                  priority={i === 0}
+                  sizes="(max-width: 640px) 185vw, 100vw"
+                />
+              </div>
+            ))}
           </div>
           <div className={styles.label}>Фильмы недели</div>
           <div aria-live="polite" aria-atomic="true" className={styles.copy}>
@@ -115,7 +128,7 @@ export function Weekly({
                     key={m.id}
                     aria-label={m.name}
                     aria-pressed={i === index}
-                    onClick={() => setIndex(i)}
+                    onClick={() => api?.scrollTo(i)}
                   />
                 ))}
               </div>

@@ -89,12 +89,7 @@
 }
 @media (min-width: 64rem) {
   :root {
-    --spacing-gutter: 48px;
-  }
-}
-@media (min-width: 90rem) {
-  :root {
-    --spacing-gutter: 64px;
+    --spacing-gutter: clamp(48px, 3.75vw, 96px);
   }
 }
 
@@ -125,8 +120,6 @@
 }
 
 @utility shell {
-  max-width: 1600px;
-  margin-inline: auto;
   padding-inline: var(--spacing-gutter);
 }
 @utility glass {

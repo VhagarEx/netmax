@@ -12,8 +12,6 @@ import {
 import { cn } from "@/lib/utils";
 import styles from "./content-rail.module.css";
 
-const arrow =
-  "static size-11 translate-y-0 rounded-control border-border bg-surface [&_svg]:size-5";
 const visibleFraction = 0.9;
 export function ContentRail({
   heading,
@@ -57,52 +55,35 @@ export function ContentRail({
   return (
     <Carousel
       aria-label={heading}
-      opts={{ align: "start", duration: reduced ? 0 : 20 }}
+      opts={{
+        align: "start",
+        duration: reduced ? 0 : 22,
+        containScroll: "trimSnaps",
+      }}
       className="@container"
     >
-      <SectionHeading
-        actions={
-          <div className="flex items-center gap-2">
-            {actions}
-            <div className="hidden gap-2 @2xl:flex">
-              <CarouselPrevious
-                className={cn(
-                  arrow,
-                  peek && "rounded-full border-0 bg-transparent",
-                )}
-              />
-              <CarouselNext
-                className={cn(
-                  arrow,
-                  peek && "rounded-full border-0 bg-transparent",
-                )}
-              />
-            </div>
-          </div>
-        }
+      <SectionHeading actions={actions}>{heading}</SectionHeading>
+      <div
+        ref={rail}
+        className={cn(styles.track, wide && styles.wide, peek && styles.bleed)}
       >
-        {heading}
-      </SectionHeading>
-      <div ref={rail} className={peek ? styles.bleed : undefined}>
-        <CarouselContent key={String(wide)} className="-ml-3 @2xl:-ml-4">
+        <CarouselPrevious
+          variant="glass"
+          className={styles.arrow}
+          aria-label={"Назад · " + heading}
+        />
+        <CarouselContent key={String(wide)} className={styles.slides}>
           {items.map((item) => (
-            <CarouselItem
-              key={item.id}
-              className={cn(
-                "pl-3 @2xl:pl-4",
-                peek
-                  ? wide
-                    ? "basis-[82%] @md:basis-[46%] @3xl:basis-1/3 @6xl:basis-1/4"
-                    : "basis-[45%] @md:basis-[31%] @2xl:basis-1/4 @4xl:basis-1/5 @6xl:basis-1/6"
-                  : wide
-                    ? "basis-[84%] @md:basis-1/2 @3xl:basis-1/3 @6xl:basis-1/4"
-                    : "basis-[44%] @md:basis-1/3 @2xl:basis-1/4 @4xl:basis-1/5",
-              )}
-            >
+            <CarouselItem key={item.id} className={styles.item}>
               {item.content}
             </CarouselItem>
           ))}
         </CarouselContent>
+        <CarouselNext
+          variant="glass"
+          className={styles.arrow}
+          aria-label={"Вперёд · " + heading}
+        />
       </div>
     </Carousel>
   );
