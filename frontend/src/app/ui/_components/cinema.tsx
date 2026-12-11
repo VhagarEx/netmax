@@ -6,20 +6,13 @@ import {
   ChevronRight,
   Check,
   Plus,
-  Play,
-  ExternalLink,
   Bookmark,
   RectangleVertical,
   RectangleHorizontal,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+import { Trailer, TitleDialog } from "@/features/catalog/title-dialog";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Empty, EmptyTitle } from "@/components/ui/empty";
 import { GenreFilter } from "@/features/catalog/genre-filter";
@@ -40,21 +33,6 @@ import styles from "./cinema.module.css";
 
 const featured = movies.filter((movie) => movie.trailer).reverse();
 const genres = movies.map((movie) => movie.genre);
-function Trailer({ movie }: { movie: Example }) {
-  return movie.trailer ? (
-    <Button asChild>
-      <a
-        href={"https://www.youtube.com/watch?v=" + movie.trailer}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Трейлер на YouTube, в новой вкладке"
-      >
-        <Play className="size-[18px] fill-current" />
-        Трейлер
-      </a>
-    </Button>
-  ) : null;
-}
 export function Cinema() {
   const [index, setIndex] = useState(0);
   const [wide, setWide] = useState(false);
@@ -283,41 +261,9 @@ export function Cinema() {
           )}
         </div>
       </section>
-      <Dialog
-        open={!!selected}
-        onOpenChange={(v) => {
-          if (!v) selectMovie(undefined);
-        }}
-      >
-        {selected && (
-          <DialogContent className="gap-0 overflow-x-hidden p-0 sm:max-w-xl [&_[data-slot=dialog-close]]:bg-glass">
-            <div className="relative aspect-video">
-              <Artwork src={selected.backdropPath} sizes="576px" />
-            </div>
-            <div className="grid gap-4 p-5 sm:p-7">
-              <DialogTitle className="type-section">
-                {selected.name}
-              </DialogTitle>
-              <TitleMetadata movie={selected} />
-              <DialogDescription className="text-base">
-                {selected.synopsis}
-              </DialogDescription>
-              <a
-                href={"https://www.imdb.com/title/" + selected.imdb + "/"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-              >
-                Рейтинг IMDb <ExternalLink size={14} />
-              </a>
-              <div className="flex flex-wrap gap-2">
-                <Trailer movie={selected} />
-                {saveButton(selected)}
-              </div>
-            </div>
-          </DialogContent>
-        )}
-      </Dialog>
+      <TitleDialog selected={selected} onClose={() => selectMovie(undefined)}>
+        {selected && saveButton(selected)}
+      </TitleDialog>
     </>
   );
 }

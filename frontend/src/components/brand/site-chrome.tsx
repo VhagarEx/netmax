@@ -72,7 +72,7 @@ export function Header({ onNavigate, active }: Props) {
       <nav
         aria-label="Навигация Netmax"
         className={cn(
-          "flex h-16 items-center gap-2 @2xl:h-20 @2xl:gap-6",
+          "flex h-16 items-center gap-2 @3xl:h-20 @2xl:gap-6",
           onNavigate ? "px-3 @sm:px-5" : "shell",
         )}
       >

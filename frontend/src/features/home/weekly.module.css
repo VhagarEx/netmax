@@ -1,0 +1,245 @@
+.weekly {
+  position: relative;
+  isolation: isolate;
+}
+.glow {
+  position: absolute;
+  inset: -7rem calc(-1 * var(--spacing-gutter)) 0;
+  overflow: hidden;
+  z-index: -1;
+  opacity: 0.28;
+  mask-image: linear-gradient(to bottom, currentColor, transparent);
+}
+.glow img {
+  filter: blur(70px) saturate(0.8);
+}
+.frame {
+  --inset: clamp(2rem, 4vw, 4rem);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-hero);
+  color: var(--primary);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: calc(var(--inset) * 0.8) var(--inset) var(--inset);
+  min-height: clamp(27rem, 62svh, 40rem);
+  touch-action: pan-y pinch-zoom;
+}
+.art,
+.art::after {
+  position: absolute;
+  inset: 0;
+}
+.art {
+  z-index: -1;
+  animation: reveal 0.38s ease-out;
+}
+@keyframes reveal {
+  from {
+    opacity: 0.64;
+  }
+}
+.art img {
+  object-position: 68% 34%;
+}
+.frame[data-film="interstellar"] img {
+  object-position: 71% 28%;
+}
+.frame[data-film="batman"] img {
+  object-position: 52% 30%;
+}
+.art::after {
+  content: "";
+  background:
+    linear-gradient(
+      90deg,
+      var(--scrim),
+      color-mix(in srgb, var(--background) 48%, transparent) 31%,
+      var(--clear) 67%
+    ),
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--background) 68%, transparent),
+      var(--clear) 45%
+    );
+}
+.label {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  margin-bottom: 2.5rem;
+}
+.label::before {
+  content: "";
+  width: 2rem;
+  height: 1px;
+  background: currentColor;
+}
+.copy {
+  margin-top: auto;
+}
+.dune,
+.title {
+  margin-bottom: 1.55rem;
+  text-transform: uppercase;
+}
+.dune {
+  width: clamp(17rem, 26vw, 25rem);
+  text-align: center;
+}
+.dune span[aria-hidden] {
+  display: block;
+  margin-top: 0.5rem;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(0.65rem, 1vw, 0.875rem);
+  letter-spacing: 0.58em;
+  padding-left: 0.58em;
+}
+.title {
+  font-size: clamp(2.4rem, 4.4vw, 4.5rem);
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}
+.frame[data-film="batman"] .title {
+  font-weight: 700;
+  font-size: clamp(3.75rem, 6.6vw, 6rem);
+  letter-spacing: -0.03em;
+}
+.copy p {
+  margin-top: 0.95rem;
+  max-width: min(47ch, 48vw);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.controls {
+  display: flex;
+  width: 100%;
+  margin-top: 1.6rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.pager button[aria-pressed] {
+  height: 44px;
+  width: 26px;
+  display: grid;
+  place-items: center;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+.pager button[aria-pressed]::before {
+  content: "";
+  width: 100%;
+  height: 3px;
+  border-radius: var(--radius-tag);
+  background: currentColor;
+}
+.pager button[aria-pressed="true"],
+.pager button:hover {
+  opacity: 1;
+}
+.frame[data-film="interstellar"] .art::after {
+  background-color: color-mix(in srgb, var(--background) 18%, transparent);
+}
+@media (min-width: 640px) and (max-width: 950px) {
+  .art::after {
+    background:
+      linear-gradient(
+        90deg,
+        var(--scrim),
+        color-mix(in srgb, var(--background) 60%, transparent) 46%,
+        var(--clear) 75%
+      ),
+      linear-gradient(0deg, var(--scrim), var(--clear) 42%);
+  }
+  .copy p {
+    font-size: 0.9375rem;
+  }
+}
+@media (max-width: 639px) {
+  .frame {
+    --inset: clamp(0.75rem, 4.6vw, 1.75rem);
+    min-height: clamp(29rem, 65svh, 37rem);
+    padding-block: 1.35rem 0.25rem;
+  }
+  .art img {
+    object-position: 71% 30%;
+    height: 80% !important;
+  }
+  .art::after {
+    background: linear-gradient(
+      180deg,
+      var(--scrim) 0%,
+      var(--clear) 19%,
+      var(--clear) 29%,
+      var(--scrim) 62%,
+      var(--background) 80%
+    );
+  }
+  .frame {
+    background: var(--background);
+  }
+  .label {
+    font-size: 0.625rem;
+    gap: 0.55rem;
+    margin-bottom: 8rem;
+  }
+  .label::before {
+    width: 1.25rem;
+  }
+  .dune {
+    width: min(65vw, 18rem);
+  }
+  .title,
+  .dune {
+    margin-bottom: 1rem;
+  }
+  .title {
+    font-size: clamp(1.7rem, 8vw, 2.4rem);
+  }
+  .copy p {
+    font-size: 0.875rem;
+    max-width: 40ch;
+    margin-top: 0.7rem;
+  }
+  .copy > div {
+    font-size: 0.8rem;
+    column-gap: 0.5rem;
+  }
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 1.1rem;
+  }
+  .controls > div:first-child > * {
+    flex: 1;
+    padding-inline: 0.35rem;
+    gap: 0.35rem;
+    font-size: 0.875rem;
+  }
+  .pager {
+    justify-content: center;
+  }
+}
+@media (max-width: 359px) {
+  .copy > div {
+    font-size: 0.75rem;
+    column-gap: 0.34rem;
+  }
+  .label {
+    margin-bottom: 10rem;
+  }
+}

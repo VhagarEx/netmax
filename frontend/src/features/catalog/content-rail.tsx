@@ -18,11 +18,13 @@ export function ContentRail({
   actions,
   items,
   wide = false,
+  peek = false,
 }: {
   heading: string;
   actions?: ReactNode;
   items: { id: number; content: ReactNode }[];
   wide?: boolean;
+  peek?: boolean;
 }) {
   const reduced = useReducedMotion();
   return (
@@ -36,8 +38,18 @@ export function ContentRail({
           <div className="flex items-center gap-2">
             {actions}
             <div className="hidden gap-2 @2xl:flex">
-              <CarouselPrevious className={arrow} />
-              <CarouselNext className={arrow} />
+              <CarouselPrevious
+                className={cn(
+                  arrow,
+                  peek && "rounded-full border-0 bg-transparent",
+                )}
+              />
+              <CarouselNext
+                className={cn(
+                  arrow,
+                  peek && "rounded-full border-0 bg-transparent",
+                )}
+              />
             </div>
           </div>
         }
@@ -50,9 +62,13 @@ export function ContentRail({
             key={item.id}
             className={cn(
               "pl-3 @2xl:pl-4",
-              wide
-                ? "basis-[84%] @md:basis-1/2 @3xl:basis-1/3 @6xl:basis-1/4"
-                : "basis-[44%] @md:basis-1/3 @2xl:basis-1/4 @4xl:basis-1/5",
+              peek
+                ? wide
+                  ? "basis-[78%] @md:basis-[45%] @3xl:basis-[31%] @6xl:basis-[23%]"
+                  : "basis-[44%] @md:basis-[30%] @2xl:basis-[23%] @4xl:basis-[18.5%] @6xl:basis-[15.5%]"
+                : wide
+                  ? "basis-[84%] @md:basis-1/2 @3xl:basis-1/3 @6xl:basis-1/4"
+                  : "basis-[44%] @md:basis-1/3 @2xl:basis-1/4 @4xl:basis-1/5",
             )}
           >
             {item.content}
