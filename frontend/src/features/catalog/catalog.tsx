@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SearchInput } from "@/components/form/inputs";
 import { Button } from "@/components/ui/button";
@@ -9,17 +10,11 @@ import { TitleDialog } from "./title-dialog";
 import { titles, type Title } from "./titles";
 
 const genres = Array.from(new Set(titles.map((movie) => movie.genre)));
-export function Catalog({
-  initialQuery,
-  initialGenre,
-}: {
-  initialQuery: string;
-  initialGenre: string;
-}) {
-  const [query, setQuery] = useState(initialQuery);
-  const [genre, setGenre] = useState(
-    genres.includes(initialGenre) ? initialGenre : "Все",
-  );
+export function Catalog() {
+  const params = useSearchParams();
+  const [query, setQuery] = useState(params.get("q") ?? "");
+  const choice = params.get("genre") ?? "Все";
+  const genre = genres.includes(choice) ? choice : "Все";
   const [selected, selectMovie] = useState<Title>();
   useEffect(() => {
     if (location.hash === "#search") {
@@ -29,7 +24,6 @@ export function Catalog({
   }, []);
   function filter(text: string, choice: string) {
     setQuery(text);
-    setGenre(choice);
     const url = new URL(location.href);
     if (text.trim()) url.searchParams.set("q", text.trim());
     else url.searchParams.delete("q");
