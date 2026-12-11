@@ -1,0 +1,41 @@
+.bleed {
+  --edge: var(--spacing-gutter);
+  margin-inline: calc(-1 * var(--edge));
+  padding-inline: var(--edge);
+  overflow: clip;
+}
+
+.bleed [data-slot="carousel-content"] {
+  overflow: visible;
+}
+
+.bleed [data-slot="carousel-item"] > * {
+  transition: opacity 180ms ease;
+}
+
+.bleed [data-preview]:not(:focus-visible) {
+  opacity: 0.48;
+}
+
+.bleed [data-preview]:not(:focus-visible) [data-caption] {
+  opacity: 0;
+}
+
+/* Beyond the page width, let the preview dissolve into the empty margin. */
+@media (min-width: 1601px) {
+  .bleed {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      currentColor var(--edge),
+      currentColor calc(100% - var(--edge)),
+      transparent
+    );
+  }
+}
+
+@media (min-width: 1664px) {
+  .bleed {
+    --edge: 80px;
+  }
+}

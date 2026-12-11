@@ -117,7 +117,10 @@ function Card({
           </span>
         )}
         {onOpen && (
-          <span className="absolute inset-x-0 bottom-0 hidden bg-linear-to-t from-background to-transparent p-3 pt-10 opacity-0 transition-opacity duration-[160ms] group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:hover)]:block">
+          <span
+            data-caption
+            className="absolute inset-x-0 bottom-0 hidden bg-linear-to-t from-background to-transparent p-3 pt-10 opacity-0 transition-opacity duration-[160ms] group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:hover)]:block"
+          >
             {meta}
           </span>
         )}
@@ -141,25 +144,27 @@ function Card({
           />
         </span>
       )}
-      <span
-        className={cn(
-          "block text-base/5 font-semibold tracking-tight",
-          !wide && "min-h-10",
-          movie.minutes && position > 0 ? "mt-1" : "mt-3",
-        )}
-      >
-        {movie.name}
-      </span>
-      <span className="mt-1 block text-sm text-muted-foreground">
-        {movie.year} · {movie.genre}
-      </span>
-      <span
-        className={cn(
-          "mt-1 block text-muted-foreground",
-          onOpen && "[@media(hover:hover)]:hidden",
-        )}
-      >
-        {meta}
+      <span data-caption className="block transition-opacity">
+        <span
+          className={cn(
+            "block text-base/5 font-semibold tracking-tight",
+            !wide && "min-h-10",
+            movie.minutes && position > 0 ? "mt-1" : "mt-3",
+          )}
+        >
+          {movie.name}
+        </span>
+        <span className="mt-1 block text-sm text-muted-foreground">
+          {movie.year} · {movie.genre}
+        </span>
+        <span
+          className={cn(
+            "mt-1 block text-muted-foreground",
+            onOpen && "[@media(hover:hover)]:hidden",
+          )}
+        >
+          {meta}
+        </span>
       </span>
     </>
   );
