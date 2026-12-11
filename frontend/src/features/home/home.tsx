@@ -55,11 +55,11 @@ const collections = [
 export function Home() {
   const [selected, selectMovie] = useState<Title>();
   return (
-    <div className="shell">
+    <>
       <Weekly movies={weekly} onOpen={selectMovie} />
       <div
         id="collections"
-        className="mt-7 grid scroll-mt-24 gap-12 md:mt-8 lg:gap-14"
+        className="shell mt-7 grid scroll-mt-24 gap-12 md:mt-8 lg:gap-14"
       >
         {collections.map(({ heading, wide, movies }) => {
           const Card = wide ? TitlePreview : TitleCard;
@@ -85,6 +85,6 @@ export function Home() {
         Перейти в каталог <ArrowRight size={19} />
       </Link>
       <TitleDialog selected={selected} onClose={() => selectMovie(undefined)} />
-    </div>
+    </>
   );
 }

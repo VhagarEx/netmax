@@ -73,70 +73,72 @@ export function Weekly({
       <div className={styles.glow} aria-hidden>
         <Artwork src={src} priority sizes="160px" />
       </div>
-      <div className={styles.frame} data-film={movie.slug}>
-        <div className={styles.art} key={movie.slug}>
-          <Artwork
-            src={src}
-            priority
-            sizes="(max-width: 640px) 185vw, (max-width:1440px) 100vw, 1312px"
-          />
-        </div>
-        <div className={styles.label}>Фильмы недели</div>
-        <div aria-live="polite" aria-atomic="true" className={styles.copy}>
-          <span className="sr-only">
-            {index + 1} из {movies.length}
-          </span>
-          <FilmName movie={movie} />
-          <TitleMetadata movie={movie} />
-          <p>{movie.synopsis}</p>
-        </div>
-        <div className={styles.controls}>
-          <div className="flex flex-wrap gap-2 sm:gap-3">
-            <Trailer movie={movie} />
-            <Button
-              className="px-3 sm:px-5"
-              variant="glass"
-              aria-haspopup="dialog"
-              onClick={() => onOpen(movie)}
-            >
-              <Info className="size-[18px]" />
-              Подробнее
-            </Button>
+      <div className="shell">
+        <div className={styles.frame} data-film={movie.slug}>
+          <div className={styles.art} key={movie.slug}>
+            <Artwork
+              src={src}
+              priority
+              sizes="(max-width: 640px) 185vw, (max-width: 1600px) 100vw, 1472px"
+            />
           </div>
-          <div className={styles.pager}>
-            <div
-              className="flex items-center gap-1"
-              aria-label="Выбор фильма"
-              role="group"
-            >
-              {movies.map((m, i) => (
-                <button
-                  key={m.id}
-                  aria-label={m.name}
-                  aria-pressed={i === index}
-                  onClick={() => setIndex(i)}
-                />
-              ))}
+          <div className={styles.label}>Фильмы недели</div>
+          <div aria-live="polite" aria-atomic="true" className={styles.copy}>
+            <span className="sr-only">
+              {index + 1} из {movies.length}
+            </span>
+            <FilmName movie={movie} />
+            <TitleMetadata movie={movie} />
+            <p>{movie.synopsis}</p>
+          </div>
+          <div className={styles.controls}>
+            <div className="flex flex-wrap gap-2 sm:gap-3">
+              <Trailer movie={movie} />
+              <Button
+                className="px-3 sm:px-5"
+                variant="glass"
+                aria-haspopup="dialog"
+                onClick={() => onOpen(movie)}
+              >
+                <Info className="size-[18px]" />
+                Подробнее
+              </Button>
             </div>
-            <div className="hidden gap-2 sm:flex">
-              {[-1, 1].map((step) => (
-                <Button
-                  key={step}
-                  size="icon"
-                  className="rounded-full"
-                  variant="glass"
-                  aria-label={
-                    step === 1 ? "Следующий фильм" : "Предыдущий фильм"
-                  }
-                  onClick={() => shift(step)}
-                >
-                  {step === 1 ? (
-                    <ChevronRight className="size-[22px]" />
-                  ) : (
-                    <ChevronLeft className="size-[22px]" />
-                  )}
-                </Button>
-              ))}
+            <div className={styles.pager}>
+              <div
+                className="flex items-center gap-1"
+                aria-label="Выбор фильма"
+                role="group"
+              >
+                {movies.map((m, i) => (
+                  <button
+                    key={m.id}
+                    aria-label={m.name}
+                    aria-pressed={i === index}
+                    onClick={() => setIndex(i)}
+                  />
+                ))}
+              </div>
+              <div className="hidden gap-2 sm:flex">
+                {[-1, 1].map((step) => (
+                  <Button
+                    key={step}
+                    size="icon"
+                    className="rounded-full"
+                    variant="glass"
+                    aria-label={
+                      step === 1 ? "Следующий фильм" : "Предыдущий фильм"
+                    }
+                    onClick={() => shift(step)}
+                  >
+                    {step === 1 ? (
+                      <ChevronRight className="size-[22px]" />
+                    ) : (
+                      <ChevronLeft className="size-[22px]" />
+                    )}
+                  </Button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
