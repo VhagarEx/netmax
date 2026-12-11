@@ -6,11 +6,7 @@ import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { cn } from "@/lib/utils";
 import type { Title } from "./titles";
 
-export type Movie = Title & {
-  backdropPath?: string | null;
-  rating?: number;
-  minutes?: number;
-};
+export type Movie = Title;
 export function Artwork({
   src,
   className,
