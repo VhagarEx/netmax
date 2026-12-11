@@ -1,7 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,64 +14,101 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 
-const links = [
+const browse = [
   ["/", "Главная"],
   ["/catalog", "Каталог"],
+  ["/#collections", "Подборки"],
+] as const;
+const account = [
   ["/login", "Войти"],
   ["/register", "Регистрация"],
-];
+] as const;
+const links = [...browse, ...account];
 type Props = { onNavigate?: (href: string) => void; active?: string };
 export function Header({ onNavigate, active }: Props) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const go = (href: string) => (e: React.MouseEvent) => {
+  const [scrolled, setScrolled] = useState(false);
+  const current = active ?? pathname;
+  useEffect(() => {
+    if (onNavigate) return;
+    function update() {
+      setScrolled(window.scrollY > 8);
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [onNavigate]);
+  const go = (href: string) => (event: React.MouseEvent) => {
     setOpen(false);
     if (onNavigate) {
-      e.preventDefault();
+      event.preventDefault();
       onNavigate(href);
+    } else if (href === "/catalog#search" && pathname === "/catalog") {
+      document.getElementById("search")?.focus();
     }
   };
-  function link(i: number) {
-    const [path, name] = links[i];
+  function link([href, label]: (typeof links)[number]) {
     return (
       <Link
-        key={path}
-        href={path}
-        onClick={go(path)}
-        aria-current={active === path ? "page" : undefined}
-        className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+        key={href}
+        href={href}
+        onClick={go(href)}
+        aria-current={current === href ? "page" : undefined}
+        className="inline-flex min-h-11 items-center text-[15px] font-medium text-foreground/75 transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
       >
-        {name}
+        {label}
       </Link>
     );
   }
   return (
-    <header className="@container glass border-b">
+    <header
+      className={cn(
+        "@container border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-200",
+        !onNavigate && "fixed inset-x-0 top-0 z-30",
+        (scrolled || current !== "/" || onNavigate) && "glass border-border",
+      )}
+    >
       <nav
         aria-label="Навигация Netmax"
-        className="flex h-14 items-center justify-between gap-2 px-2 @sm:gap-6 @sm:px-5 @3xl:h-[72px]"
+        className={cn(
+          "flex h-16 items-center gap-2 @2xl:h-20 @2xl:gap-6",
+          onNavigate ? "px-3 @sm:px-5" : "shell",
+        )}
       >
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center"
+          className="mr-3 inline-flex min-h-11 items-center @2xl:mr-5"
           onClick={go("/")}
         >
-          <Logo className="w-20 @sm:w-24" />
+          <Logo className="w-[94px] @sm:w-28 @4xl:w-[126px]" />
         </Link>
-        <span className="hidden @3xl:inline">{link(0)}</span>
-        {link(1)}
-        <Button size="icon" variant="ghost" className="@sm:ml-auto" asChild>
+        <div className="hidden items-center gap-7 @3xl:flex @5xl:gap-9">
+          {browse.map(link)}
+        </div>
+        <span className="@3xl:hidden">{link(browse[1])}</span>
+        <Button size="icon" variant="ghost" className="ml-auto" asChild>
           <Link
             href="/catalog#search"
             onClick={go("/catalog#search")}
             aria-label="Найти фильм"
           >
-            <Search className="size-5" />
+            <Search className="size-[22px]" />
           </Link>
         </Button>
         <div className="hidden items-center gap-6 @3xl:flex">
-          {link(2)}
-          <Button asChild>
-            <Link href="/register" onClick={go("/register")}>
+          <span className="h-5 w-px bg-primary/20" />
+          {link(account[0])}
+          <Button
+            asChild
+            variant="glass"
+            className="border border-primary/15 shadow-none"
+          >
+            <Link
+              href="/register"
+              aria-current={current === "/register" ? "page" : undefined}
+              onClick={go("/register")}
+            >
               Регистрация
             </Link>
           </Button>
@@ -82,15 +121,15 @@ export function Header({ onNavigate, active }: Props) {
               variant="ghost"
               aria-label="Меню"
             >
-              <Menu className="size-5" />
+              <Menu className="size-6" />
             </Button>
           </SheetTrigger>
-          <SheetContent>
+          <SheetContent className="overflow-y-auto">
             <SheetTitle className="p-5">Меню</SheetTitle>
             <SheetDescription className="sr-only">
               Страницы Netmax
             </SheetDescription>
-            <nav className="grid p-5">{links.map((_, i) => link(i))}</nav>
+            <nav className="grid gap-1 px-5 pb-6">{links.map(link)}</nav>
           </SheetContent>
         </Sheet>
       </nav>
@@ -99,23 +138,43 @@ export function Header({ onNavigate, active }: Props) {
 }
 export function Footer({ onNavigate }: Props) {
   return (
-    <footer className="flex flex-wrap items-center gap-x-6 border-t p-5 text-sm text-muted-foreground">
-      <Logo className="mr-auto w-20" />
-      {links.map(([href, label]) => (
-        <Link
-          className="inline-flex min-h-11 items-center hover:text-foreground"
-          key={href}
-          href={href}
-          onClick={(e) => {
-            if (onNavigate) {
-              e.preventDefault();
-              onNavigate(href);
-            }
-          }}
+    <footer
+      className={cn(
+        "mt-14 border-t text-sm text-muted-foreground",
+        onNavigate && "mt-0",
+      )}
+    >
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-5 py-7",
+          onNavigate ? "px-5" : "shell",
+        )}
+      >
+        <div className="flex flex-col gap-2">
+          <Logo className="w-24" />
+          <p>Кинотеатр с авторскими подборками фильмов</p>
+        </div>
+        <nav
+          aria-label="В нижней части страницы"
+          className="flex flex-wrap items-center gap-x-6"
         >
-          {label}
-        </Link>
-      ))}
+          {links.map(([href, label]) => (
+            <Link
+              className="inline-flex min-h-11 items-center hover:text-foreground"
+              key={href}
+              href={href}
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate(href);
+                }
+              }}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </div>
     </footer>
   );
 }
