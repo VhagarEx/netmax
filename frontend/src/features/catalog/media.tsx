@@ -73,6 +73,7 @@ export function TitleMetadata({ movie }: { movie: Movie }) {
 type Props = {
   movie: Movie;
   onOpen?: (movie: Movie) => void;
+  priority?: boolean;
   saved?: boolean;
   position?: number;
 };
@@ -80,6 +81,7 @@ function Card({
   movie,
   onOpen,
   saved,
+  priority,
   position = 0,
   wide = false,
 }: Props & { wide?: boolean }) {
@@ -94,13 +96,18 @@ function Card({
       <div className="relative overflow-hidden rounded-media bg-surface">
         <AspectRatio ratio={wide ? 16 / 9 : 2 / 3}>
           <Artwork
+            priority={priority}
             src={wide ? movie.backdropPath : movie.posterPath}
             className={
               onOpen
                 ? "transition-transform duration-200 group-hover:scale-[1.03] group-focus-visible:scale-[1.03]"
                 : undefined
             }
-            sizes={wide ? "(max-width: 640px) 90vw, 480px" : undefined}
+            sizes={
+              wide
+                ? "(max-width: 640px) 90vw, 480px"
+                : "(max-width:639px) 100vw, (max-width:1023px) 50vw, 360px"
+            }
           />
         </AspectRatio>
         {saved && (
@@ -137,6 +144,7 @@ function Card({
       <span
         className={cn(
           "block text-base/5 font-semibold tracking-tight",
+          !wide && "min-h-10",
           movie.minutes && position > 0 ? "mt-1" : "mt-3",
         )}
       >

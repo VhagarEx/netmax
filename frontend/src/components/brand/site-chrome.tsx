@@ -45,6 +45,7 @@ export function Header({ onNavigate, active }: Props) {
       event.preventDefault();
       onNavigate(href);
     } else if (href === "/catalog#search" && pathname === "/catalog") {
+      event.preventDefault();
       document.getElementById("search")?.focus();
     }
   };
