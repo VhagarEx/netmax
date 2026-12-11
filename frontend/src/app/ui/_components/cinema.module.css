@@ -1,0 +1,161 @@
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.bloom {
+  position: absolute;
+  inset: 0 0 0 20%;
+  filter: blur(46px) saturate(115%);
+  opacity: 0.23;
+  z-index: -1;
+  pointer-events: none;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(340px, 27vw, 428px);
+  padding: clamp(28px, 3.3vw, 60px);
+  background: var(--background-raised);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+.art {
+  position: absolute;
+  inset: 0 0 0 20%;
+  z-index: -1;
+}
+.art img {
+  object-position: center 63%;
+}
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to right,
+      var(--background-raised),
+      var(--scrim) 20%,
+      var(--clear) 67%
+    ),
+    linear-gradient(to top, var(--scrim), var(--clear) 50%);
+}
+.copy {
+  max-width: 56%;
+}
+.title {
+  font-size: clamp(2.4rem, 4.2vw, 4.5rem);
+  margin-bottom: 20px;
+}
+.pager {
+  position: absolute;
+  right: 28px;
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (min-width: 981px) and (max-width: 1180px) {
+  .hero {
+    padding: 30px;
+  }
+  .copy {
+    max-width: 63%;
+  }
+}
+@media (max-width: 740px) {
+  .hero {
+    grid-template-rows: minmax(160px, 1fr) auto auto;
+    min-height: 480px;
+    padding: 20px;
+    gap: 16px;
+  }
+  .art {
+    inset: -32px 0 auto;
+    height: 295px;
+  }
+  .art::after {
+    background: linear-gradient(
+      to top,
+      var(--background-raised),
+      var(--scrim) 20%,
+      var(--clear) 62%
+    );
+  }
+  .art img {
+    object-position: center;
+  }
+  .copy {
+    grid-row: 2;
+    max-width: 100%;
+  }
+  .copy p {
+    font-size: 0.875rem;
+    margin-block: 14px;
+  }
+  .copy button,
+  .copy a {
+    padding-inline: 13px;
+    font-size: 14px;
+  }
+  .pager {
+    grid-row: 3;
+    position: static;
+    justify-content: end;
+  }
+  .pager > div {
+    margin-right: auto;
+  }
+  .title {
+    font-size: clamp(1.8rem, 8.6vw, 2.75rem);
+    margin-bottom: 12px;
+  }
+}
+@media (max-width: 375px) {
+  .hero {
+    padding: 14px;
+  }
+  .copy button,
+  .copy a {
+    padding-inline: 10px;
+    gap: 4px;
+  }
+}
+.player {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-media);
+  display: grid;
+  align-items: end;
+  min-height: clamp(300px, 32vw, 480px);
+  padding: clamp(14px, 2.4vw, 36px);
+  padding-bottom: 18px;
+}
+.player::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--background),
+    var(--scrim) 28%,
+    var(--clear) 86%
+  );
+}
+.transport {
+  z-index: 1;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .player::after {
+    background: linear-gradient(
+      to top,
+      var(--background),
+      var(--scrim) 60%,
+      var(--clear)
+    );
+  }
+}
