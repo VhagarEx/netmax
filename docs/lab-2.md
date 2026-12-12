@@ -1,5 +1,7 @@
 # ЛР 2 · Каталог Netmax
 
+Версия ЛР 2 сохранена в коммите ca2f34f. В ЛР 3 для изменения каталога войдите как администратор.
+
 ## Модель PostgreSQL
 
 ```mermaid
@@ -36,7 +38,7 @@ erDiagram
 5. Снова открой редактирование в /admin. Удали пробный фильм с подтверждением. Покажи DELETE и открой скопированный адрес. Страница вернёт 404 и предложит перейти в каталог.
 6. Покажи [обработчики](../backend/catalog/api.py), [модели](../backend/catalog/models.py), схему выше и [фрагмент реального журнала](queries.sql). ID в журнале относится к пробной транзакции. Для новых запросов задай LOG_SQL=1 и DEBUG=1 в backend/.env и перезапусти Django.
 
-Для установки приложения используй миграции по [README](../README.md). [schema.sql](schema.sql) получен командой `python manage.py sqlmigrate catalog 0001`. Для отдельной проверки выполни `psql -v ON_ERROR_STOP=1 -d netmax_empty -f docs/schema.sql` на пустой тестовой базе. Этот способ не записывает историю миграций Django.
+Для установки приложения используй миграции по [README](../README.md). [schema.sql](schema-lab-2.sql) получен командой `python manage.py sqlmigrate catalog 0001`. Для отдельной проверки выполни `psql -v ON_ERROR_STOP=1 -d netmax_empty -f docs/schema-lab-2.sql` на пустой тестовой базе. Этот способ не записывает историю миграций Django.
 
 ## Следующие этапы
 
