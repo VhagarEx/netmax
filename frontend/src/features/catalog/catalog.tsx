@@ -6,16 +6,49 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyTitle } from "@/components/ui/empty";
 import { GenreFilter } from "./genre-filter";
 import { TitleCard } from "./media";
-import { TitleDialog } from "./title-dialog";
-import { titles, type Title } from "./titles";
+import { getGenres, getTitles } from "./api";
+import type { Title } from "./titles";
 
-const genres = Array.from(new Set(titles.map((movie) => movie.genre)));
 export function Catalog() {
   const params = useSearchParams();
   const [query, setQuery] = useState(params.get("q") ?? "");
+  const [genres, setGenres] = useState<string[]>();
   const choice = params.get("genre") ?? "Все";
-  const genre = genres.includes(choice) ? choice : "Все";
-  const [selected, selectMovie] = useState<Title>();
+  const genre = genres?.includes(choice) ? choice : "Все";
+  const [attempt, retry] = useState(0);
+  const term = query.trim();
+  const key = JSON.stringify([term, choice, attempt]);
+  const [result, setResult] = useState<{ key: string; rows?: Title[] }>();
+  const pending = result?.key !== key;
+  const found = result?.rows ?? [];
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(
+      async () => {
+        try {
+          if (!genres) {
+            const list = await getGenres(controller.signal);
+            if (!controller.signal.aborted) setGenres(list.map((g) => g.name));
+            return;
+          }
+          const rows = await getTitles(term, genre, controller.signal);
+          if (!controller.signal.aborted) setResult({ key, rows });
+        } catch {
+          if (!controller.signal.aborted) setResult({ key });
+        }
+      },
+      term && genres ? 200 : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [term, genre, genres, key]);
+  useEffect(() => {
+    if (pending || !result?.rows) return;
+    const pos = history.state?.catalogY;
+    if (typeof pos === "number") window.scrollTo(0, pos);
+  }, [pending, result]);
   useEffect(() => {
     if (location.hash === "#search") {
       document.getElementById("search")?.focus({ preventScroll: true });
@@ -31,12 +64,6 @@ export function Catalog() {
     else url.searchParams.delete("genre");
     history.replaceState(null, "", url);
   }
-  const term = query.trim().toLowerCase();
-  const found = titles.filter(
-    (movie) =>
-      (genre === "Все" || movie.genre === genre) &&
-      movie.name.toLowerCase().includes(term),
-  );
   return (
     <>
       <div className="mb-6 grid gap-5">
@@ -50,22 +77,45 @@ export function Catalog() {
           onChange={(value) => filter(value, genre)}
         />
         <GenreFilter
-          genres={genres}
+          genres={genres ?? []}
           value={genre}
           onChange={(value) => filter(query, value)}
         />
         <p className="type-meta" aria-live="polite">
-          Найдено фильмов: {found.length}
+          {pending
+            ? "Загрузка…"
+            : result?.rows
+              ? "Найдено фильмов: " + found.length
+              : "Не удалось загрузить каталог"}
         </p>
       </div>
-      {found.length ? (
-        <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {pending ? (
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div
+              key={i}
+              className="aspect-[2/3] animate-pulse rounded-media bg-surface"
+            />
+          ))}
+        </div>
+      ) : !result?.rows ? (
+        <Button onClick={() => retry(attempt + 1)}>Повторить</Button>
+      ) : found.length ? (
+        <div
+          onClickCapture={() =>
+            history.replaceState(
+              { ...history.state, catalogY: window.scrollY },
+              "",
+            )
+          }
+          className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        >
           {found.map((movie, index) => (
             <TitleCard
               priority={index < 4}
               key={movie.id}
               movie={movie}
-              onOpen={selectMovie}
+              linked
             />
           ))}
         </div>
@@ -87,7 +137,6 @@ export function Catalog() {
           </Button>
         </Empty>
       )}
-      <TitleDialog selected={selected} onClose={() => selectMovie(undefined)} />
     </>
   );
 }

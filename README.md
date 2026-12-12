@@ -1,21 +1,65 @@
 # Netmax
 
-Фронтенд для ЛР 1 «Адаптивный каталог фильмов». Используем Next.js с App Router, React, TypeScript и Tailwind CSS.
+ЛР 2 · Next.js, Django Ninja и PostgreSQL. [Схема базы и сценарий защиты](docs/lab-2.md) · [Дизайн и планы просмотра](DESIGN.md).
 
-## Запуск
+## Запуск с нуля
 
-Проект проверен на Node.js 24 и npm 11. Из корня репозитория выполните
+Проверено на Node.js 24, npm 11, Python 3.12 и PostgreSQL 17. До ЛР 3 изменение каталога доступно без авторизации. Запускайте проект только локально.
 
-```sh
+1. В PostgreSQL создайте пользователя netmax с паролем и базу netmax с этим владельцем. Например, в psql от администратора выполните по очереди
+
+```sql
+CREATE ROLE netmax LOGIN;
+\password netmax
+CREATE DATABASE netmax OWNER netmax ENCODING 'UTF8';
+```
+
+2. Из корня репозитория в PowerShell подготовьте Django.
+
+```powershell
+cd backend
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+.venv/Scripts/python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Сохраните полученную строку в SECRET_KEY и пароль базы в PGPASSWORD в backend/.env. Проверьте PGPORT. При повторном запуске сохраните существующий .env. Для поиска по кириллице нужна локаль базы с поддержкой регистра русских букв.
+
+```powershell
+.venv/Scripts/python manage.py migrate
+.venv/Scripts/python manage.py loaddata films
+.venv/Scripts/python manage.py runserver 127.0.0.1:8000
+```
+
+Начальный набор содержит 18 фильмов и 9 жанров. Загружайте его один раз на пустой базе, повторная загрузка перезапишет одноимённые ID. [Swagger](http://127.0.0.1:8000/api/docs) показывает операции API. Для тестов выполните `.venv/Scripts/python manage.py test` с ролью, которой разрешено создавать тестовую базу.
+
+3. Во втором терминале из корня репозитория запустите Next.js.
+
+```powershell
 cd frontend
 npm ci
 npm run dev
 ```
 
-Откройте [localhost:3000](http://localhost:3000). На главной «Фильмы недели» переключаются кнопками, свайпом и клавишами ← → при фокусе в баннере. Кнопка «Подробнее» и карточки подборок открывают описание фильма. Для запуска не нужны сервер Django и переменные окружения.
+Откройте [главную](http://localhost:3000). Next.js перенаправляет /api на Django. Если порт Django другой, укажите API_ORIGIN в frontend/.env.local до запуска или сборки, например `API_ORIGIN=http://127.0.0.1:8001`. Для проверки выполните `npm run lint`, `npm run typecheck` и `npm run build`.
+
+## Повторный запуск с локальным PostgreSQL на Windows
+
+Если в рабочей копии уже создан переносной кластер `.local/data` на порту 55432, после перезагрузки запустите его из корня проекта. Папка `.local` исключена из Git.
+
+```powershell
+$pg = ".local/node_modules/@embedded-postgres/windows-x64/native/bin/pg_ctl.exe"
+& $pg -D .local/data -l .local/db.log -o "-p 55432 -h 127.0.0.1" start
+backend/.venv/Scripts/python backend/manage.py runserver 127.0.0.1:8000
+```
+
+Во втором терминале откройте frontend и запустите `npm run dev`. Повторная загрузка фильмов не нужна.
 
 ## Страницы
 
+- [Карточка фильма](http://localhost:3000/titles/6) открывается с главной и из каталога. Действия управления доступны в отдельной [панели Netmax Admin](http://localhost:3000/admin). Название фильма и карандаш открывают форму изменения и удаления, стрелка ведёт на зрительскую страницу.
+- [Добавить фильм](http://localhost:3000/admin/titles/new) позволяет указать путь к файлу из frontend/public/posters, например /posters/dune.jpg. Без файла отображается заглушка.
 - [Каталог](http://localhost:3000/catalog) ищет по части названия и фильтрует фильмы по жанру. Ссылку на результат можно скопировать из адресной строки.
 - [Регистрация](http://localhost:3000/register) проверяет поля локально. Аккаунт не создаётся, данные формы не отправляются.
 - [Вход](http://localhost:3000/login) показывает форму. Кнопка входа недоступна до подключения авторизации.
@@ -30,7 +74,7 @@ npm run dev
 - [Плеер](http://localhost:3000/ui#player) демонстрирует таймлайн и метки качества без видеопотока. Перемотка обновляет прогресс под карточками.
 - Формы и переходы в демонстрационной шапке показывают состояния интерфейса без отправки данных.
 
-В учебной подборке 18 фильмов. Постеры и кадры взяты из [TMDB](https://www.themoviedb.org/) и [MetaHub](https://images.metahub.space/poster/medium/tt1375666/img), метаданные сверены с [Cinemeta](https://v3-cinemeta.strem.io/meta/movie/tt1375666.json). Рейтинги IMDb сохранены в локальном наборе. В диалоге каждого фильма есть ссылка на IMDb.
+В учебной подборке 18 фильмов. Постеры и кадры взяты из [TMDB](https://www.themoviedb.org/) и [MetaHub](https://images.metahub.space/poster/medium/tt1375666/img), метаданные сверены с [Cinemeta](https://v3-cinemeta.strem.io/meta/movie/tt1375666.json). Рейтинги IMDb сохранены в локальном наборе. У фильмов с идентификатором IMDb есть ссылка на страницу рейтинга.
 
 Источники широких кадров для баннера — [Дюна](https://hdqwalls.com/wallpaper/3840x2400/timothee-chalamet-as-paul-atreides-in-dune-2), [Интерстеллар](https://www.imdb.com/title/tt0816692/characters/nm0004747/), [Бэтмен](https://as.com/us/tikitakas/revelan-escena-eliminada-de-the-batman-con-el-joker-de-barry-keoghan-n/). Перед публичным выпуском следует проверить права на изображения.
 

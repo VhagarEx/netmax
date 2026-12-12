@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { ImageOff, Star, Check } from "lucide-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
@@ -72,6 +73,7 @@ export function TitleMetadata({ movie }: { movie: Movie }) {
 }
 type Props = {
   movie: Movie;
+  linked?: boolean;
   onOpen?: (movie: Movie) => void;
   priority?: boolean;
   saved?: boolean;
@@ -79,12 +81,14 @@ type Props = {
 };
 function Card({
   movie,
+  linked,
   onOpen,
   saved,
   priority,
   position = 0,
   wide = false,
 }: Props & { wide?: boolean }) {
+  const interactive = linked || onOpen;
   const meta = (
     <span className="inline-flex items-center gap-2 text-sm tabular-nums">
       {movie.rating != null && <Rating value={movie.rating} />}
@@ -99,7 +103,7 @@ function Card({
             priority={priority}
             src={wide ? movie.backdropPath : movie.posterPath}
             className={
-              onOpen
+              interactive
                 ? "transition-transform duration-200 group-hover:scale-[1.03] group-focus-visible:scale-[1.03]"
                 : undefined
             }
@@ -116,7 +120,7 @@ function Card({
             <span className="sr-only">В списке</span>
           </span>
         )}
-        {onOpen && (
+        {interactive && (
           <span
             data-caption
             className="absolute inset-x-0 bottom-0 hidden bg-linear-to-t from-background to-transparent p-3 pt-10 opacity-0 transition-opacity duration-[160ms] group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:hover)]:block"
@@ -160,7 +164,7 @@ function Card({
         <span
           className={cn(
             "mt-1 block text-muted-foreground",
-            onOpen && "[@media(hover:hover)]:hidden",
+            interactive && "[@media(hover:hover)]:hidden",
           )}
         >
           {meta}
@@ -168,6 +172,16 @@ function Card({
       </span>
     </>
   );
+  if (linked)
+    return (
+      <Link
+        prefetch={false}
+        href={"/titles/" + movie.id}
+        className="group block w-full rounded-media text-left wrap-anywhere focus-visible:-outline-offset-2!"
+      >
+        {content}
+      </Link>
+    );
   return onOpen ? (
     <button
       type="button"

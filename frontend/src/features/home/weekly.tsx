@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useSyncExternalStore } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { useReducedMotion } from "framer-motion";
@@ -10,8 +11,12 @@ import type { Title } from "@/features/catalog/titles";
 import styles from "./weekly.module.css";
 
 function FilmName({ movie }: { movie: Title }) {
-  if (movie.slug !== "dune")
-    return <h1 className={styles.title}>{movie.name}</h1>;
+  if (movie.slug !== "dune" || movie.name !== "Дюна: Часть вторая")
+    return (
+      <h1 className={styles.title + " line-clamp-2 wrap-anywhere"}>
+        {movie.name}
+      </h1>
+    );
   return (
     <h1 className={styles.dune}>
       <span className="sr-only">{movie.name}</span>
@@ -30,13 +35,7 @@ function FilmName({ movie }: { movie: Title }) {
   );
 }
 
-export function Weekly({
-  movies,
-  onOpen,
-}: {
-  movies: Title[];
-  onOpen: (movie: Title) => void;
-}) {
+export function Weekly({ movies }: { movies: Title[] }) {
   const reduced = useReducedMotion();
   const [viewport, api] = useEmblaCarousel({
     loop: true,
@@ -102,19 +101,16 @@ export function Weekly({
             </span>
             <FilmName movie={movie} />
             <TitleMetadata movie={movie} />
-            <p>{movie.synopsis}</p>
+            <p className="line-clamp-3 wrap-anywhere">{movie.synopsis}</p>
           </div>
           <div className={styles.controls}>
             <div className="flex flex-wrap gap-2 sm:gap-3">
               <Trailer movie={movie} />
-              <Button
-                className="px-3 sm:px-5"
-                variant="glass"
-                aria-haspopup="dialog"
-                onClick={() => onOpen(movie)}
-              >
-                <Info className="size-[18px]" />
-                Подробнее
+              <Button className="px-3 sm:px-5" variant="glass" asChild>
+                <Link href={"/titles/" + movie.id}>
+                  <Info className="size-[18px]" />
+                  Подробнее
+                </Link>
               </Button>
             </div>
             <div className={styles.pager}>

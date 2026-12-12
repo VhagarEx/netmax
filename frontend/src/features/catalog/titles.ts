@@ -4,8 +4,8 @@ export type Title = {
   name: string;
   genre: string;
   year: number;
-  minutes: number;
-  rating: number;
+  minutes: number | null;
+  rating: number | null;
   imdb: string;
   synopsis: string;
   trailer?: string;
