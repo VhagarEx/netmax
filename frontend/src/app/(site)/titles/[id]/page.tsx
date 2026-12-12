@@ -1,3 +1,4 @@
+import { SaveMovie } from "@/features/library/controls";
 import Link from "next/link";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { getTitle, getTitles } from "@/features/catalog/api";
@@ -51,22 +52,22 @@ export default async function TitlePage({ params }: Props) {
             <p className="mt-5 max-w-[54ch] text-base/7 whitespace-pre-line text-foreground/90 wrap-anywhere lg:text-lg/8">
               {film.synopsis}
             </p>
-            {(film.trailer || film.imdb) && (
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Trailer movie={film} />
-                {film.imdb && (
-                  <Button asChild variant="glass">
-                    <a
-                      href={"https://www.imdb.com/title/" + film.imdb + "/"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      IMDb <ExternalLink />
-                    </a>
-                  </Button>
-                )}
-              </div>
-            )}
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <SaveMovie titleId={film.id} />
+              <Trailer movie={film} />
+              {film.imdb && (
+                <Button asChild variant="glass">
+                  <a
+                    href={"https://www.imdb.com/title/" + film.imdb + "/"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    IMDb <ExternalLink />
+                  </a>
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </section>

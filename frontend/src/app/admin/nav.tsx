@@ -1,7 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clapperboard, Plus, ArrowUpRight } from "lucide-react";
+import {
+  Users,
+  Bookmark,
+  Clapperboard,
+  LogOut,
+  Plus,
+  ArrowUpRight,
+} from "lucide-react";
+import { logout } from "@/features/auth/profile";
 import { Logo } from "@/components/brand/logo";
 export function AdminNav() {
   const path = usePathname();
@@ -24,20 +32,32 @@ export function AdminNav() {
       </div>
       <nav
         aria-label="Управление каталогом"
-        className="mt-4 flex gap-1 text-sm font-medium md:mt-12 md:flex-col"
+        className="mt-4 flex flex-wrap gap-1 text-sm font-medium md:mt-12 md:flex-col"
       >
         {[
           {
             href: "/admin/titles",
             label: "Фильмы",
             Icon: Clapperboard,
-            active: !adding,
+            active: path.startsWith("/admin/titles") && !adding,
           },
           {
             href: "/admin/titles/new",
             label: "Добавить фильм",
             Icon: Plus,
             active: adding,
+          },
+          {
+            href: "/admin/users",
+            label: "Пользователи",
+            Icon: Users,
+            active: path === "/admin/users",
+          },
+          {
+            href: "/admin/library",
+            label: "Списки пользователей",
+            Icon: Bookmark,
+            active: path === "/admin/library",
           },
         ].map(({ href, label, Icon, active }) => (
           <Link
@@ -50,6 +70,14 @@ export function AdminNav() {
             {label}
           </Link>
         ))}
+        <button
+          type="button"
+          className="flex min-h-11 items-center gap-2 rounded-control px-2 text-muted-foreground hover:bg-surface-hover hover:text-foreground sm:gap-3 sm:px-3"
+          onClick={() => void logout()}
+        >
+          <LogOut size={18} />
+          Выйти
+        </button>
       </nav>
       <Link
         className="mt-auto hidden items-center justify-between border-t border-border px-3 pt-5 text-sm text-muted-foreground hover:text-foreground md:flex"

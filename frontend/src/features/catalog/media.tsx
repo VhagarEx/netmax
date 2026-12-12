@@ -1,4 +1,5 @@
 "use client";
+import { useViewer } from "@/features/auth/viewer";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -88,6 +89,9 @@ function Card({
   position = 0,
   wide = false,
 }: Props & { wide?: boolean }) {
+  const inLibrary = useViewer().entries.some(
+    (entry) => entry.title.id === movie.id,
+  );
   const interactive = linked || onOpen;
   const meta = (
     <span className="inline-flex items-center gap-2 text-sm tabular-nums">
@@ -114,7 +118,7 @@ function Card({
             }
           />
         </AspectRatio>
-        {saved && (
+        {(saved || (linked && inLibrary)) && (
           <span className="absolute top-2 right-2 rounded-full bg-glass p-1.5">
             <Check className="size-4" />
             <span className="sr-only">В списке</span>

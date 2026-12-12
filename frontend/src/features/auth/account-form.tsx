@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { write } from "./request";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,28 +48,60 @@ function validate(form: HTMLFormElement) {
   return errors;
 }
 
-export function AccountForm({ register = false }: { register?: boolean }) {
+export function AccountForm({
+  register = false,
+  next = "/",
+  created = false,
+}: {
+  register?: boolean;
+  next?: string;
+  created?: boolean;
+}) {
   const [errors, setErrors] = useState<Errors>({});
-  const [success, setSuccess] = useState(false);
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const suffix = next === "/" ? "" : "?next=" + encodeURIComponent(next);
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!register) return;
-    const issues = validate(event.currentTarget);
+    const form = event.currentTarget;
+    setMessage("");
+    const data = Object.fromEntries(new FormData(form));
+    let issues: Errors = register ? validate(form) : {};
+    if (!Object.keys(issues).length) {
+      setBusy(true);
+      try {
+        const response = await write(
+          register ? "auth/register" : "auth/login",
+          "POST",
+          data,
+        );
+        if (response.ok) {
+          window.location.replace(
+            register
+              ? "/login?created=1" + (suffix ? "&" + suffix.slice(1) : "")
+              : next,
+          );
+          return;
+        }
+        if (response.status !== 422 && response.status !== 401)
+          throw new Error();
+        issues = await response.json();
+      } catch {
+        setMessage("Не удалось отправить форму. Попробуй ещё раз.");
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
     setErrors(issues);
-    const first = registration.find((field) => issues[field]);
-    setSuccess(!first);
+    const first = registration.find((key) => issues[key]);
     if (first) document.getElementById(first)?.focus();
   }
   return (
     <div className="shell">
       <div className="mx-auto max-w-[440px] pt-9 sm:pt-14">
         <h1 className="type-page mb-7">{register ? "Регистрация" : "Вход"}</h1>
-        <form
-          onSubmit={submit}
-          noValidate
-          className="grid gap-4"
-          onChange={() => setSuccess(false)}
-        >
+        <form onSubmit={submit} noValidate className="grid gap-4">
           {(register ? registration : login).map((field) => {
             const { label, autoComplete } = fields[field];
             const password =
@@ -77,6 +110,7 @@ export function AccountForm({ register = false }: { register?: boolean }) {
             const hint = register && field === "password" && !error;
             const props = {
               id: field,
+              name: field,
               required: true,
               autoComplete:
                 password && !register ? "current-password" : autoComplete,
@@ -114,25 +148,24 @@ export function AccountForm({ register = false }: { register?: boolean }) {
               </div>
             );
           })}
-          <p className="mt-1 text-sm text-muted-foreground">
-            {register
-              ? "Проверка проходит в браузере. Аккаунт пока не создаётся."
-              : "Вход станет доступен после подключения аккаунтов."}
-          </p>
-          <Button type="submit" disabled={!register}>
-            {register ? "Проверить данные" : "Войти"}
+          {message && (
+            <p role="alert" className="text-sm text-destructive">
+              {message}
+            </p>
+          )}
+          {created && !register && (
+            <p role="status" className="text-sm">
+              Аккаунт создан. Войди с новым логином и паролем.
+            </p>
+          )}
+          <Button type="submit" disabled={busy}>
+            {busy ? "Отправка…" : register ? "Зарегистрироваться" : "Войти"}
           </Button>
-          <p
-            role="status"
-            className="text-center text-sm font-medium empty:hidden"
-          >
-            {success && "Данные прошли проверку"}
-          </p>
         </form>
         <Link
           className="mx-auto mt-3 flex min-h-11 w-fit items-center text-sm font-semibold underline-offset-4 hover:underline"
           onNavigate={() => window.scrollTo(0, 0)}
-          href={register ? "/login" : "/register"}
+          href={(register ? "/login" : "/register") + suffix}
         >
           {register ? "Перейти ко входу" : "Зарегистрироваться"}
         </Link>

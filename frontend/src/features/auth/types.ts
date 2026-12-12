@@ -9,3 +9,17 @@ export type RegistrationFields = LoginFields & {
   email: string;
   passwordConfirmation: string;
 };
+
+export type Viewer = {
+  id: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+  admin: boolean;
+};
+export type Entry = {
+  id: number;
+  owner: string;
+  title: import("../catalog/titles").Title;
+  status: "planned" | "watched";
+};

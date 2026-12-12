@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { write } from "@/features/auth/request";
 import Link from "next/link";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,16 +37,12 @@ export function TitleForm({
 }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const apiPath = movie ? "/api/titles/" + movie.id : "/api/titles";
-  async function send(method: string, body?: string) {
+  const apiPath = movie ? "titles/" + movie.id : "titles";
+  async function send(method: string, body?: unknown) {
     setBusy(true);
     setErrors({});
     try {
-      const response = await fetch(apiPath, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body,
-      });
+      const response = await write(apiPath, method, body);
       if (response.status === 422) {
         const data = await response.json();
         const issues: Record<string, string> = {};
@@ -74,14 +71,11 @@ export function TitleForm({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));
-    send(
-      movie ? "PUT" : "POST",
-      JSON.stringify({
-        ...values,
-        year: Number(values.year),
-        genre_id: Number(values.genre_id),
-      }),
-    );
+    send(movie ? "PUT" : "POST", {
+      ...values,
+      year: Number(values.year),
+      genre_id: Number(values.genre_id),
+    });
   }
   function props(id: string) {
     return {

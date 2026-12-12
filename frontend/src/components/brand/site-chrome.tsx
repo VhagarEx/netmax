@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Profile } from "@/features/auth/profile";
+import { useViewer } from "@/features/auth/viewer";
 import { Menu, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
@@ -23,13 +25,17 @@ const account = [
   ["/login", "Войти"],
   ["/register", "Регистрация"],
 ] as const;
-const links = [...browse, ...account];
+const mine = ["/library", "Моё"] as const;
 type Props = { onNavigate?: (href: string) => void; active?: string };
 export function Header({ onNavigate, active }: Props) {
+  const user = useViewer().user;
+  const links = user ? [...browse, mine] : [...browse, ...account];
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const current = active ?? pathname;
+  const returnTo =
+    !onNavigate && /^\/titles\/\d+$/.test(pathname) ? "?next=" + pathname : "";
   useEffect(() => {
     if (onNavigate) return;
     function update() {
@@ -53,7 +59,9 @@ export function Header({ onNavigate, active }: Props) {
     return (
       <Link
         key={href}
-        href={href}
+        href={
+          href === "/login" || href === "/register" ? href + returnTo : href
+        }
         onClick={go(href)}
         aria-current={current === href ? "page" : undefined}
         className="inline-flex min-h-11 items-center text-[15px] font-medium text-foreground/75 transition-colors hover:text-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
@@ -86,8 +94,11 @@ export function Header({ onNavigate, active }: Props) {
         </Link>
         <div className="hidden items-center gap-7 @3xl:flex @5xl:gap-9">
           {browse.map(link)}
+          {user && link(mine)}
         </div>
-        <span className="@3xl:hidden">{link(browse[1])}</span>
+        <span className={user ? "hidden @md:block @3xl:hidden" : "@3xl:hidden"}>
+          {link(browse[1])}
+        </span>
         <Button size="icon" variant="ghost" className="ml-auto" asChild>
           <Link
             href="/catalog#search"
@@ -97,23 +108,27 @@ export function Header({ onNavigate, active }: Props) {
             <Search className="size-[22px]" />
           </Link>
         </Button>
-        <div className="hidden items-center gap-6 @3xl:flex">
-          <span className="h-5 w-px bg-primary/20" />
-          {link(account[0])}
-          <Button
-            asChild
-            variant="glass"
-            className="border border-primary/15 shadow-none"
-          >
-            <Link
-              href="/register"
-              aria-current={current === "/register" ? "page" : undefined}
-              onClick={go("/register")}
+        {user ? (
+          <Profile user={user} />
+        ) : (
+          <div className="hidden items-center gap-6 @3xl:flex">
+            <span className="h-5 w-px bg-primary/20" />
+            {link(account[0])}
+            <Button
+              asChild
+              variant="glass"
+              className="border border-primary/15 shadow-none"
             >
-              Регистрация
-            </Link>
-          </Button>
-        </div>
+              <Link
+                href={"/register" + returnTo}
+                aria-current={current === "/register" ? "page" : undefined}
+                onClick={go("/register")}
+              >
+                Регистрация
+              </Link>
+            </Button>
+          </div>
+        )}
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button
@@ -138,6 +153,7 @@ export function Header({ onNavigate, active }: Props) {
   );
 }
 export function Footer({ onNavigate }: Props) {
+  const links = useViewer().user ? [...browse, mine] : [...browse, ...account];
   return (
     <footer
       className={cn(
