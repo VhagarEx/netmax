@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from django.test import TestCase
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -8,6 +9,9 @@ class CatalogTests(TestCase):
     fixtures = ["films"]
     data = {"name": "Проба", "year": 2020, "genre_id": 1,
             "description": "Проверка", "poster_path": ""}
+
+    def setUp(self):
+        self.client.force_login(User.objects.create_superuser("editor"))
 
     def test_docs(self):
         for path in ["/api/docs", "/api/openapi.json"]:

@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404
 from ninja import Field, NinjaAPI, Schema, Status
 from pydantic import ConfigDict
 
+from accounts.access import admin_only
 from .models import Genre, Title
 
 api = NinjaAPI(title="Netmax")
@@ -73,17 +74,17 @@ def save(movie, payload, status):
     return Status(status, movie)
 
 
-@api.post("/titles", response={201: TitleOut, 422: dict})
+@api.post("/titles", auth=admin_only, response={201: TitleOut, 422: dict})
 def create(request, payload: TitleIn):
     return save(Title(), payload, 201)
 
 
-@api.put("/titles/{id}", response={200: TitleOut, 422: dict})
+@api.put("/titles/{id}", auth=admin_only, response={200: TitleOut, 422: dict})
 def update(request, id: MovieId, payload: TitleIn):
     return save(get_object_or_404(Title, pk=id), payload, 200)
 
 
-@api.delete("/titles/{id}", response={204: None})
+@api.delete("/titles/{id}", auth=admin_only, response={204: None})
 def delete(request, id: MovieId):
     get_object_or_404(Title, pk=id).delete()
     return Status(204, None)
