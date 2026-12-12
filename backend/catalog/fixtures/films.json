@@ -1,0 +1,356 @@
+[
+  {
+    "model": "catalog.genre",
+    "pk": 1,
+    "fields": {
+      "name": "Фантастика"
+    }
+  },
+  {
+    "model": "catalog.genre",
+    "pk": 2,
+    "fields": {
+      "name": "Детектив"
+    }
+  },
+  {
+    "model": "catalog.genre",
+    "pk": 3,
+    "fields": {
+      "name": "Комедия"
+    }
+  },
+  {
+    "model": "catalog.genre",
+    "pk": 4,
+    "fields": {
+      "name": "Драма"
+    }
+  },
+  {
+    "model": "catalog.genre",
+    "pk": 5,
+    "fields": {
+      "name": "Триллер"
+    }
+  },
+  {
+    "model": "catalog.genre",
+    "pk": 6,
+    "fields": {
+      "name": "Боевик"
+    }
+  },
+  {
+    "model": "catalog.genre",
+    "pk": 7,
+    "fields": {
+      "name": "Анимация"
+    }
+  },
+  {
+    "model": "catalog.genre",
+    "pk": 8,
+    "fields": {
+      "name": "Мюзикл"
+    }
+  },
+  {
+    "model": "catalog.genre",
+    "pk": 9,
+    "fields": {
+      "name": "Приключения"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 1,
+    "fields": {
+      "slug": "interstellar",
+      "name": "Интерстеллар",
+      "year": 2014,
+      "minutes": 169,
+      "rating": 8.7,
+      "imdb": "tt0816692",
+      "trailer": "zSWdZVtXT7E",
+      "description": "Пока Земля становится непригодной для жизни, бывший пилот Купер отправляется на поиски нового дома для человечества.",
+      "genre": 1,
+      "poster_path": "/posters/interstellar.jpg",
+      "backdrop_path": "/stills/interstellar.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 2,
+    "fields": {
+      "slug": "batman",
+      "name": "Бэтмен",
+      "year": 2022,
+      "minutes": 177,
+      "rating": 7.8,
+      "imdb": "tt1877830",
+      "trailer": "mqqft2x_Aa4",
+      "description": "Загадочник оставляет улики на местах преступлений. Расследование ведёт Бэтмена к тайнам самых влиятельных семей Готэма.",
+      "genre": 2,
+      "poster_path": "/posters/batman.jpg",
+      "backdrop_path": "/stills/batman.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 3,
+    "fields": {
+      "slug": "budapest",
+      "name": "Отель «Гранд Будапешт»",
+      "year": 2014,
+      "minutes": 100,
+      "rating": 8.1,
+      "imdb": "tt2278388",
+      "description": "Консьерж Густав и его юный помощник Зеро оказываются в центре спора о наследстве и пропаже бесценной картины.",
+      "genre": 3,
+      "poster_path": "/posters/budapest.jpg",
+      "backdrop_path": "/stills/budapest.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 4,
+    "fields": {
+      "slug": "blade",
+      "name": "Бегущий по лезвию 2049",
+      "year": 2017,
+      "minutes": 164,
+      "rating": 8,
+      "imdb": "tt1856101",
+      "description": "Офицер Кей находит следы давней тайны и отправляется на поиски Рика Декарда, исчезнувшего тридцать лет назад.",
+      "genre": 1,
+      "poster_path": "/posters/blade.jpg",
+      "backdrop_path": "/stills/blade.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 5,
+    "fields": {
+      "slug": "oppenheimer",
+      "name": "Оппенгеймер",
+      "year": 2023,
+      "minutes": 181,
+      "rating": 8.2,
+      "imdb": "tt15398776",
+      "description": "Физик Роберт Оппенгеймер возглавляет секретный проект в Лос-Аламосе. Спустя годы ему придётся отстаивать собственную репутацию.",
+      "genre": 4,
+      "poster_path": "/posters/oppenheimer.jpg",
+      "backdrop_path": "/stills/oppenheimer.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 6,
+    "fields": {
+      "slug": "dune",
+      "name": "Дюна: Часть вторая",
+      "year": 2024,
+      "minutes": 166,
+      "rating": 8.4,
+      "imdb": "tt15239678",
+      "trailer": "U2Qp5pL3ovA",
+      "description": "Пол Атрейдес объединяется с Чани и фременами, чтобы отомстить за гибель своей семьи.",
+      "genre": 1,
+      "poster_path": "/posters/dune.jpg",
+      "backdrop_path": "/stills/dune.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 7,
+    "fields": {
+      "slug": "inception",
+      "name": "Начало",
+      "year": 2010,
+      "minutes": 148,
+      "rating": 8.8,
+      "imdb": "tt1375666",
+      "description": "Кобб умеет добывать секреты из чужих снов. Чтобы вернуться домой, ему придётся сделать обратное и заронить в чужой разум одну мысль.",
+      "genre": 1,
+      "poster_path": "/posters/inception.jpg",
+      "backdrop_path": "/stills/inception.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 8,
+    "fields": {
+      "slug": "whiplash",
+      "name": "Одержимость",
+      "year": 2014,
+      "minutes": 107,
+      "rating": 8.5,
+      "imdb": "tt2582802",
+      "description": "Барабанщик Эндрю попадает в лучший джазовый оркестр консерватории. За место в нём дирижёр требует от него всё больше.",
+      "genre": 4,
+      "poster_path": "/posters/whiplash.jpg",
+      "backdrop_path": "/stills/whiplash.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 9,
+    "fields": {
+      "slug": "parasite",
+      "name": "Паразиты",
+      "year": 2019,
+      "minutes": 133,
+      "rating": 8.5,
+      "imdb": "tt6751668",
+      "description": "Сын безработных родителей устраивается репетитором к богатой семье. Вскоре в доме находят работу и остальные его родственники.",
+      "genre": 5,
+      "poster_path": "/posters/parasite.jpg",
+      "backdrop_path": "/stills/parasite.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 10,
+    "fields": {
+      "slug": "prestige",
+      "name": "Престиж",
+      "year": 2006,
+      "minutes": 131,
+      "rating": 8.5,
+      "imdb": "tt0482571",
+      "description": "Два лондонских иллюзиониста пытаются разгадать трюки друг друга. Ради идеального номера оба готовы поставить на кон жизнь.",
+      "genre": 2,
+      "poster_path": "/posters/prestige.jpg",
+      "backdrop_path": "/stills/prestige.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 11,
+    "fields": {
+      "slug": "madmax",
+      "name": "Безумный Макс: Дорога ярости",
+      "year": 2015,
+      "minutes": 121,
+      "rating": 8.1,
+      "imdb": "tt1392190",
+      "description": "Фуриоса уводит из Цитадели боевую фуру. В погоне через пустыню у неё появляется неожиданный союзник.",
+      "genre": 6,
+      "poster_path": "/posters/madmax.jpg",
+      "backdrop_path": "/stills/madmax.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 12,
+    "fields": {
+      "slug": "robot",
+      "name": "Дикий робот",
+      "year": 2024,
+      "minutes": 102,
+      "rating": 8.1,
+      "imdb": "tt29623480",
+      "description": "После кораблекрушения робот Роз оказывается на острове и берёт под опеку осиротевшего гусёнка.",
+      "genre": 7,
+      "poster_path": "/posters/robot.jpg",
+      "backdrop_path": "/stills/robot.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 13,
+    "fields": {
+      "slug": "lalaland",
+      "name": "Ла-Ла Ленд",
+      "year": 2016,
+      "minutes": 129,
+      "rating": 8,
+      "imdb": "tt3783958",
+      "description": "В Лос-Анджелесе начинающая актриса и джазовый пианист влюбляются друг в друга. Первые успехи меняют их планы на двоих.",
+      "genre": 8,
+      "poster_path": "/posters/lalaland.jpg",
+      "backdrop_path": "/stills/lalaland.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 14,
+    "fields": {
+      "slug": "arrival",
+      "name": "Прибытие",
+      "year": 2016,
+      "minutes": 116,
+      "rating": 7.9,
+      "imdb": "tt2543164",
+      "description": "Когда над Землёй зависают двенадцать кораблей, лингвисту Луизе Бэнкс поручают разобраться в языке их пассажиров.",
+      "genre": 1,
+      "poster_path": "/posters/arrival.jpg",
+      "backdrop_path": "/stills/arrival.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 15,
+    "fields": {
+      "slug": "drive",
+      "name": "Драйв",
+      "year": 2011,
+      "minutes": 100,
+      "rating": 7.8,
+      "imdb": "tt0780504",
+      "description": "Днём он каскадёр, ночью помогает грабителям уйти от погони. Ради соседки и её сына водитель соглашается на опасное дело.",
+      "genre": 5,
+      "poster_path": "/posters/drive.jpg",
+      "backdrop_path": "/stills/drive.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 16,
+    "fields": {
+      "slug": "truman",
+      "name": "Шоу Трумана",
+      "year": 1998,
+      "minutes": 103,
+      "rating": 8.2,
+      "imdb": "tt0120382",
+      "description": "Труман живёт на тихом острове. Однажды прямо перед его домом с неба падает студийный прожектор.",
+      "genre": 4,
+      "poster_path": "/posters/truman.jpg",
+      "backdrop_path": "/stills/truman.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 17,
+    "fields": {
+      "slug": "martian",
+      "name": "Марсианин",
+      "year": 2015,
+      "minutes": 141,
+      "rating": 8,
+      "imdb": "tt3659388",
+      "description": "Экипаж покидает Марс, считая Марка Уотни погибшим. Оставшемуся на планете ботанику предстоит вырастить еду и выйти на связь.",
+      "genre": 1,
+      "poster_path": "/posters/martian.jpg",
+      "backdrop_path": "/stills/martian.jpg"
+    }
+  },
+  {
+    "model": "catalog.title",
+    "pk": 18,
+    "fields": {
+      "slug": "mitty",
+      "name": "Невероятная жизнь Уолтера Митти",
+      "year": 2013,
+      "minutes": 114,
+      "rating": 7.3,
+      "imdb": "tt0359950",
+      "description": "В поисках пропавшего кадра для обложки журнала Уолтер оставляет фотолабораторию и отправляется в Гренландию.",
+      "genre": 9,
+      "poster_path": "/posters/mitty.jpg",
+      "backdrop_path": "/stills/mitty.jpg"
+    }
+  }
+]
