@@ -31,6 +31,28 @@ class CatalogTests(TestCase):
             self.assertEqual(response.status_code, 422)
         self.assertEqual(Title.objects.count(), 18)
 
+    def test_links(self):
+        links = {"trailer": "https://youtu.be/zSWdZVtXT7E?si=abc",
+                 "imdb": "https://www.imdb.com/title/tt0816692/?ref_=abc"}
+        response = self.client.post("/api/titles", self.data | links, content_type="application/json")
+        self.assertEqual(response.status_code, 201)
+        movie = response.json()
+        self.assertEqual(movie["trailer"], "zSWdZVtXT7E")
+        self.assertEqual(movie["imdb"], "tt0816692")
+        path = f"/api/titles/{movie['id']}"
+        changes = {"trailer": "https://www.youtube.com/watch?v=mqqft2x_Aa4&t=10"}
+        edited = self.client.put(path, self.data | changes, content_type="application/json")
+        self.assertEqual(edited.json()["trailer"], "mqqft2x_Aa4")
+        self.assertEqual(edited.json()["imdb"], "tt0816692")
+        for bad in [{"imdb": "https://example.org/title/tt0816692/"},
+                    {"trailer": "https://youtu.be/short"}]:
+            response = self.client.put(path, self.data | bad, content_type="application/json")
+            self.assertEqual(response.status_code, 422)
+        clear = self.data | {"trailer": "", "imdb": ""}
+        self.client.put(path, clear, content_type="application/json")
+        saved = self.client.get(path).json()
+        self.assertEqual((saved["trailer"], saved["imdb"]), ("", ""))
+
     def test_lifecycle(self):
         with CaptureQueriesContext(connection) as queries:
             created = self.client.post("/api/titles", self.data, content_type="application/json")

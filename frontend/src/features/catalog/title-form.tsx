@@ -31,6 +31,8 @@ const messages: Record<string, string> = {
   name: "Укажи название до 180 символов",
   year: "Введи целый год от 1888 до " + new Date().getFullYear(),
   genre_id: "Выбери жанр",
+  trailer: "Вставь ссылку на видео YouTube или его ID из 11 символов",
+  imdb: "Вставь ссылку на фильм на IMDb или его ID, например tt0816692",
   description: "Добавь описание до 5000 символов",
   poster_path: "Укажи путь вида /posters/dune.jpg или оставь поле пустым",
 };
@@ -169,6 +171,30 @@ export function TitleForm({
             placeholder="/posters/dune.jpg"
           />
           {error("poster_path")}
+        </div>
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid content-start gap-2">
+            <Label htmlFor="trailer">Трейлер на YouTube (необязательно)</Label>
+            <Input
+              {...props("trailer")}
+              inputMode="url"
+              spellCheck={false}
+              defaultValue={movie?.trailer ? "https://www.youtube.com/watch?v=" + movie.trailer : ""}
+              placeholder="https://youtu.be/zSWdZVtXT7E"
+            />
+            {error("trailer")}
+          </div>
+          <div className="grid content-start gap-2">
+            <Label htmlFor="imdb">Фильм на IMDb (необязательно)</Label>
+            <Input
+              {...props("imdb")}
+              inputMode="url"
+              spellCheck={false}
+              defaultValue={movie?.imdb ? "https://www.imdb.com/title/" + movie.imdb + "/" : ""}
+              placeholder="https://www.imdb.com/title/tt0816692/"
+            />
+            {error("imdb")}
+          </div>
         </div>
         {error("form")}
         <div className="flex flex-wrap gap-2">

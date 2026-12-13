@@ -1,9 +1,11 @@
+import re
 from datetime import date
 from typing import Annotated
+from urllib.parse import parse_qs, urlsplit
 
 from django.shortcuts import get_object_or_404
 from ninja import Field, NinjaAPI, Schema, Status
-from pydantic import ConfigDict
+from pydantic import ConfigDict, field_validator
 
 from accounts.access import admin_only
 from .models import Genre, Title
@@ -24,6 +26,40 @@ class TitleIn(Schema):
     description: str = Field(min_length=1, max_length=5000)
     genre_id: int = Field(strict=True, ge=1, le=2147483647)
     poster_path: str = Field(default="", max_length=180, pattern=r"^(|/posters/[a-zA-Z0-9_-]+\.(jpg|webp|png))$")
+    trailer: str = Field(default="", max_length=2048)
+    imdb: str = Field(default="", max_length=2048)
+
+    @field_validator("trailer")
+    @classmethod
+    def youtube_id(cls, value):
+        if not value:
+            return ""
+        url = urlsplit(value)
+        if url.scheme in ("https", "http"):
+            path = url.path.rstrip("/")
+            if url.hostname == "youtu.be":
+                value = path.removeprefix("/")
+            elif url.hostname in ("youtube.com", "www.youtube.com", "m.youtube.com"):
+                if path == "/watch":
+                    value = parse_qs(url.query).get("v", [""])[0]
+                elif path.startswith(("/embed/", "/shorts/", "/live/")):
+                    value = path.split("/", 2)[2]
+        if not re.fullmatch(r"[a-zA-Z0-9_-]{11}", value):
+            raise ValueError("Укажи ссылку на видео YouTube")
+        return value
+
+    @field_validator("imdb")
+    @classmethod
+    def imdb_id(cls, value):
+        if not value:
+            return ""
+        url = urlsplit(value)
+        if url.scheme in ("https", "http") and url.hostname in ("imdb.com", "www.imdb.com", "m.imdb.com"):
+            if url.path.startswith("/title/"):
+                value = url.path.split("/")[2]
+        if not re.fullmatch(r"tt[0-9]{7,18}", value):
+            raise ValueError("Укажи ссылку на фильм на IMDb")
+        return value
 
 
 class TitleOut(Schema):
@@ -68,7 +104,7 @@ def detail(request, id: MovieId):
 def save(movie, payload, status):
     if not Genre.objects.filter(pk=payload.genre_id).exists():
         return Status(422, {"genre_id": "Выберите существующий жанр"})
-    for key, value in payload.model_dump().items():
+    for key, value in payload.model_dump(exclude_unset=True).items():
         setattr(movie, key, value)
     movie.save()
     return Status(status, movie)
