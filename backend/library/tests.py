@@ -47,6 +47,17 @@ class AccessTests(TestCase):
             self.assertEqual(self.client.post("/api/" + path, {},
                                               content_type="application/json").status_code, 403)
 
+    def test_restore_watched_movie(self):
+        self.client.force_login(User.objects.create_user("viewer"))
+        entry = self.send("library", {"title_id": 6}).json()
+        self.assertEqual(entry["status"], "planned")
+        path = f"library/{entry['id']}"
+        self.send(path, {"status": "watched"}, "patch")
+        self.assertEqual(self.send(path, method="delete").status_code, 204)
+        restored = self.send("library", {"title_id": 6, "status": "watched"})
+        self.assertEqual(restored.status_code, 201)
+        self.assertEqual(restored.json()["status"], "watched")
+
     def test_isolation_and_admin(self):
         a = User.objects.create_user("a")
         b = User.objects.create_user("b")

@@ -147,6 +147,7 @@
 }
 
 :focus-visible:not(
+  [data-slot="dropdown-menu-content"],
   [data-slot="input-group-control"],
   [data-slot="command-input"]
 ),
@@ -165,6 +166,22 @@
   background-color: var(--glass);
   backdrop-filter: blur(var(--blur)) saturate(115%);
   box-shadow: var(--shadow-panel);
+}
+.toaster [data-sonner-toast][data-styled="true"] {
+  padding-right: 3rem;
+}
+.toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
+  inset: 50% 8px auto auto;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+.toaster[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]:hover {
+  background: var(--surface-hover);
+  color: var(--foreground);
 }
 [data-slot="dialog-title"],
 [data-slot="alert-dialog-title"],

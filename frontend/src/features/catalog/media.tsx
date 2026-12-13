@@ -4,7 +4,7 @@ import { useViewer } from "@/features/auth/viewer";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ImageOff, Star, Check } from "lucide-react";
+import { ImageOff, Star, Heart } from "lucide-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { cn } from "@/lib/utils";
 import type { Title } from "./titles";
@@ -80,6 +80,7 @@ type Props = {
   onOpen?: (movie: Movie) => void;
   priority?: boolean;
   saved?: boolean;
+  hideBadge?: boolean;
   position?: number;
 };
 function Card({
@@ -87,6 +88,7 @@ function Card({
   linked,
   onOpen,
   saved,
+  hideBadge,
   priority,
   position = 0,
   wide = false,
@@ -120,9 +122,9 @@ function Card({
             }
           />
         </AspectRatio>
-        {(saved || (linked && inLibrary)) && (
+        {!hideBadge && (saved || (linked && inLibrary)) && (
           <span className="absolute top-2 right-2 rounded-full bg-glass p-1.5">
-            <Check className="size-4" />
+            <Heart className="size-4 fill-current" aria-hidden />
             <span className="sr-only">В избранном</span>
           </span>
         )}
@@ -158,7 +160,7 @@ function Card({
         <span
           className={cn(
             "block text-base/5 font-semibold tracking-tight",
-            !wide && "min-h-10",
+            !wide && !hideBadge && "min-h-10",
             movie.minutes && position > 0 ? "mt-1" : "mt-3",
           )}
         >

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/form/inputs";
-import type { RegistrationFields } from "./types";
+import type { RegistrationFields, Viewer } from "./types";
 
 type Field = keyof RegistrationFields;
 type Errors = Partial<Record<Field, string>>;
@@ -76,11 +76,14 @@ export function AccountForm({
           data,
         );
         if (response.ok) {
-          window.location.replace(
-            register
-              ? "/login?created=1" + (suffix ? "&" + suffix.slice(1) : "")
-              : next,
-          );
+          if (register) {
+            window.location.replace(
+              "/login?created=1" + (suffix ? "&" + suffix.slice(1) : ""),
+            );
+          } else {
+            const { user }: { user: Viewer } = await response.json();
+            window.location.replace(user.admin ? "/admin/titles" : next);
+          }
           return;
         }
         if (response.status !== 422 && response.status !== 401)

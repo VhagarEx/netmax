@@ -13,6 +13,7 @@ router = Router(auth=django_auth)
 class Add(Schema):
     model_config = ConfigDict(extra="forbid")
     title_id: MovieId
+    status: WatchlistEntry.Status = WatchlistEntry.Status.PLANNED
 
 
 class Change(Schema):
@@ -42,7 +43,9 @@ def mine(request):
 @router.post("", response={201: Entry, 409: dict})
 def add(request, payload: Add):
     title = get_object_or_404(movies(), pk=payload.title_id)
-    entry, created = WatchlistEntry.objects.get_or_create(user=request.user, title=title)
+    entry, created = WatchlistEntry.objects.get_or_create(
+        user=request.user, title=title, defaults={"status": payload.status}
+    )
     if not created:
         return Status(409, {"detail": "Уже в списке"})
     return Status(201, entry)

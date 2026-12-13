@@ -15,7 +15,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ru" className="dark">
       <body>
         <TooltipProvider delayDuration={350}>{children}</TooltipProvider>
-        <Toaster position="bottom-center" />
+        <Toaster
+          position="top-right"
+          closeButton
+          toastOptions={{ closeButtonAriaLabel: "Закрыть уведомление" }}
+          offset={{ top: "6rem", right: "1rem" }}
+          mobileOffset={{ top: "5rem", right: "1rem", left: "1rem" }}
+        />
       </body>
     </html>
   );

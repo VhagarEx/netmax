@@ -1,12 +1,12 @@
 # Netmax
 
-Каталог фильмов с личными списками пользователей. Next.js, Django Ninja и PostgreSQL.
+Каталог фильмов с поиском и избранным на Next.js и Django Ninja.
 
-## Запуск с нуля
+## Установка
 
-Проверено на Node.js 24, npm 11, Python 3.12 и PostgreSQL 17. Каталог меняет только администратор Django с правами superuser. Запускайте проект только локально.
+Node.js 24, Python 3.12 и PostgreSQL 17. Команды для PowerShell выполняйте из корня проекта.
 
-1. В PostgreSQL создайте пользователя netmax с паролем и базу netmax с этим владельцем. Например, в psql от администратора выполните по очереди
+Создайте роль и базу в psql от имени администратора.
 
 ```sql
 CREATE ROLE netmax LOGIN;
@@ -14,32 +14,36 @@ CREATE ROLE netmax LOGIN;
 CREATE DATABASE netmax OWNER netmax ENCODING 'UTF8';
 ```
 
-2. Из корня репозитория в PowerShell подготовьте Django.
+Установите зависимости и сгенерируйте секретный ключ.
 
 ```powershell
+npm.cmd ci --prefix frontend
 cd backend
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 .venv/Scripts/python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Сохраните полученную строку в SECRET_KEY и пароль базы в PGPASSWORD в backend/.env. Проверьте PGPORT. При повторном запуске сохраните существующий .env. Для поиска по кириллице нужна локаль базы с поддержкой регистра русских букв.
+В `backend/.env` укажите полученный ключ в `SECRET_KEY`, пароль базы в `PGPASSWORD` и порт PostgreSQL в `PGPORT`.
+
+В папке `backend` примените миграции. Фильмы загружайте только один раз в пустую базу.
 
 ```powershell
 .venv/Scripts/python manage.py migrate
 .venv/Scripts/python manage.py loaddata films
-.venv/Scripts/python manage.py runserver 127.0.0.1:8000
 ```
 
-Начальный набор содержит 18 фильмов и 9 жанров. Загружайте его один раз на пустой базе, повторная загрузка перезапишет одноимённые ID. [Swagger](http://127.0.0.1:8000/api/docs) показывает операции API. Для тестов выполните `.venv/Scripts/python manage.py test` с ролью, которой разрешено создавать тестовую базу.
+## Локальный запуск
 
-3. Во втором терминале из корня репозитория запустите Next.js.
+При работающем PostgreSQL запустите серверы в двух терминалах из корня проекта.
 
 ```powershell
-cd frontend
-npm ci
-npm run dev
+backend/.venv/Scripts/python backend/manage.py runserver 127.0.0.1:8000
 ```
 
-Откройте [главную](http://localhost:3000). Next.js перенаправляет /api на Django. Если порт Django другой, укажите API_ORIGIN в frontend/.env.local до запуска или сборки, например `API_ORIGIN=http://127.0.0.1:8001`. Для проверки выполните `npm run lint`, `npm run typecheck` и `npm run build`.
+```powershell
+npm.cmd --prefix frontend run dev -- -H 127.0.0.1
+```
+
+[Сайт](http://127.0.0.1:3000) · [Swagger](http://127.0.0.1:8000/api/docs)

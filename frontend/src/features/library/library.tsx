@@ -16,30 +16,34 @@ export function Library() {
   return (
     <div className="shell">
       <div className="mx-auto max-w-[1500px] pt-8 md:pt-12">
-        <h1 className="type-page mb-6">Избранное</h1>
+        <div className="mb-5 flex items-baseline gap-3">
+          <h1 className="type-page">Избранное</h1>
+          {user && <span className="text-xl text-muted-foreground tabular-nums">{entries.length}</span>}
+        </div>
         {entries.length > 0 && (
-          <div className="mb-7 flex flex-wrap gap-2">
+          <div className="mb-6 flex flex-wrap gap-1 sm:gap-2">
             {Object.entries({ all: "Все", ...labels }).map(([key, label]) => (
               <Button
                 variant={filter === key ? "default" : "secondary"}
                 key={key}
                 aria-pressed={filter === key}
-                className="px-2 text-xs min-[380px]:px-3 min-[380px]:text-sm"
+                className="gap-1 px-2 text-xs sm:gap-2 sm:px-4 sm:text-sm"
                 onClick={() => setFilter(key)}
               >
                 {label}
+                <span className="opacity-70 tabular-nums">
+                  {key === "all" ? entries.length : entries.filter((e) => e.status === key).length}
+                </span>
               </Button>
             ))}
           </div>
         )}
         {filtered.length ? (
-          <div className="grid grid-cols-1 gap-x-5 gap-y-10 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
             {filtered.map((entry, index) => (
-              <article key={entry.id} className="flex min-w-0 flex-col gap-3">
-                <TitleCard linked priority={index < 4} movie={entry.title} />
-                <div className="mt-auto">
-                  <EntryControls entry={entry} />
-                </div>
+              <article key={entry.id} className="relative flex min-w-0 flex-col">
+                <TitleCard linked hideBadge priority={index < 5} movie={entry.title} />
+                <EntryControls entry={entry} />
               </article>
             ))}
           </div>
