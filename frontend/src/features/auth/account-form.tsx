@@ -26,6 +26,7 @@ const fields: Record<Field, { label: string; autoComplete: string }> = {
 };
 const registration = Object.keys(fields) as Field[];
 const login: Field[] = ["username", "password"];
+const mismatch = "Пароли не совпадают";
 function validate(form: HTMLFormElement) {
   const errors: Errors = {};
   const value = (field: Field) =>
@@ -44,7 +45,7 @@ function validate(form: HTMLFormElement) {
     !errors.passwordConfirmation &&
     value("password") !== value("passwordConfirmation")
   )
-    errors.passwordConfirmation = "Пароли не совпадают";
+    errors.passwordConfirmation = mismatch;
   return errors;
 }
 
@@ -60,6 +61,19 @@ export function AccountForm({
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  function clearError(field: Field) {
+    setErrors((previous) => {
+      const clearConfirmation =
+        field === "password" && previous.passwordConfirmation === mismatch;
+      const clearLogin = !register && previous.password;
+      if (!previous[field] && !clearConfirmation && !clearLogin) return previous;
+      const updated = { ...previous };
+      delete updated[field];
+      if (clearConfirmation) delete updated.passwordConfirmation;
+      if (clearLogin) delete updated.password;
+      return updated;
+    });
+  }
   const suffix = next === "/" ? "" : "?next=" + encodeURIComponent(next);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -114,6 +128,7 @@ export function AccountForm({
             const props = {
               id: field,
               name: field,
+              onChange: () => clearError(field),
               required: true,
               autoComplete:
                 password && !register ? "current-password" : autoComplete,

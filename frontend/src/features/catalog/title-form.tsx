@@ -90,11 +90,16 @@ export function TitleForm({
     return {
       id,
       name: id,
+      onChange: errors[id] ? () => setErrors((previous) => {
+        const next = { ...previous };
+        delete next[id];
+        return next;
+      }) : undefined,
       "aria-invalid": !!errors[id],
       "aria-describedby": errors[id] ? id + "-error" : undefined,
     };
   }
-  const { name: genreName, ...genreTrigger } = props("genre_id");
+  const { name: genreName, onChange: clearGenreError, ...genreTrigger } = props("genre_id");
   function error(id: string) {
     return (
       errors[id] && (
@@ -137,6 +142,7 @@ export function TitleForm({
             <Label htmlFor="genre_id">Жанр</Label>
             <Select
               name={genreName}
+              onValueChange={clearGenreError}
               defaultValue={genres.find((g) => g.name === movie?.genre)?.id.toString()}
             >
               <SelectTrigger
