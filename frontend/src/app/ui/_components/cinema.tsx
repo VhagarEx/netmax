@@ -72,10 +72,10 @@ export function Cinema() {
           setSaved(
             active ? saved.filter((id) => id !== m.id) : [...saved, m.id],
           );
-          toast(active ? "Удалено из списка" : "Добавлено в список", {
+          toast(active ? "Удалено из избранного" : "Добавлено в избранное", {
             description: m.name,
             action: {
-              label: "К списку",
+              label: "К избранному",
               onClick: () => {
                 selectMovie(undefined);
                 setOnlySaved(true);
@@ -88,7 +88,7 @@ export function Cinema() {
         }}
       >
         {active ? <Check className="size-5" /> : <Plus className="size-5" />}
-        {active ? "В списке" : "В список"}
+        {active ? "В избранном" : "В избранное"}
       </Button>
     );
   }
@@ -216,7 +216,7 @@ export function Cinema() {
               onClick={() => setOnlySaved(!onlySaved)}
             >
               <Bookmark />
-              Мой список · {saved.length}
+              Избранное · {saved.length}
             </Button>
           }
         >
@@ -244,7 +244,7 @@ export function Cinema() {
             <Empty>
               <EmptyTitle>
                 {onlySaved && !saved.length
-                  ? "Список пока пуст"
+                  ? "В избранном пока пусто"
                   : "Фильмы не найдены"}
               </EmptyTitle>
               <Button

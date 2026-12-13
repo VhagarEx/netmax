@@ -1,4 +1,11 @@
 "use client";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useState, type FormEvent } from "react";
 import { write } from "@/features/auth/request";
 import Link from "next/link";
@@ -85,6 +92,7 @@ export function TitleForm({
       "aria-describedby": errors[id] ? id + "-error" : undefined,
     };
   }
+  const { name: genreName, ...genreTrigger } = props("genre_id");
   function error(id: string) {
     return (
       errors[id] && (
@@ -125,20 +133,22 @@ export function TitleForm({
           </div>
           <div className="grid gap-2">
             <Label htmlFor="genre_id">Жанр</Label>
-            <select
-              {...props("genre_id")}
-              className="h-11 rounded-control border border-input bg-surface px-3"
-              defaultValue={
-                genres.find((g) => g.name === movie?.genre)?.id ?? ""
-              }
+            <Select
+              name={genreName}
+              defaultValue={genres.find((g) => g.name === movie?.genre)?.id.toString()}
             >
-              <option value="">Выбери жанр</option>
-              {genres.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger
+                {...genreTrigger}
+                className="w-full text-base data-[size=default]:h-11"
+              >
+                <SelectValue placeholder="Выбери жанр" />
+              </SelectTrigger>
+              <SelectContent position="popper">
+                {genres.map((g) => (
+                  <SelectItem key={g.id} value={String(g.id)}>{g.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             {error("genre_id")}
           </div>
         </div>

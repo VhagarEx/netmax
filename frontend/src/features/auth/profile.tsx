@@ -27,7 +27,7 @@ export function Profile({ user }: { user: Viewer }) {
     user.username.slice(0, 2)
   ).toUpperCase();
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger
         aria-label={"Профиль · " + user.username}
         className="flex min-h-11 items-center gap-2 rounded-control text-sm font-medium"
@@ -47,7 +47,7 @@ export function Profile({ user }: { user: Viewer }) {
         <DropdownMenuItem asChild>
           <Link href="/library">
             <Bookmark />
-            Мой список
+            Избранное
           </Link>
         </DropdownMenuItem>
         {user.admin && (

@@ -1,4 +1,12 @@
 "use client";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Hint } from "@/components/ui/tooltip";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -59,17 +67,20 @@ export function TitleTable({
           onChange={setQuery}
           placeholder="Поиск по названию"
         />
-        <select
-          aria-label="Жанр"
-          className="h-11 rounded-control border border-input bg-surface px-3 text-sm"
-          value={genre}
-          onChange={(e) => setGenre(e.target.value)}
+        <Select
+          value={genre || "__all__"}
+          onValueChange={(value) => setGenre(value === "__all__" ? "" : value)}
         >
-          <option value="">Все жанры</option>
-          {genres.map((g) => (
-            <option key={g.id}>{g.name}</option>
-          ))}
-        </select>
+          <SelectTrigger aria-label="Жанр" className="w-full data-[size=default]:h-11">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent position="popper">
+            <SelectItem value="__all__">Все жанры</SelectItem>
+            {genres.map((g) => (
+              <SelectItem key={g.id} value={g.name}>{g.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <table className="w-full table-fixed text-left text-sm">
         <thead className="border-y border-border text-muted-foreground">
@@ -120,26 +131,28 @@ export function TitleTable({
               </td>
               <td>
                 <div className="flex justify-end">
-                  <Button size="icon" variant="ghost" asChild>
-                    <Link
-                      prefetch={false}
-                      href={"/titles/" + movie.id}
-                      aria-label={"Открыть на сайте · " + movie.name}
-                      title="Открыть на сайте"
-                    >
-                      <ArrowUpRight />
-                    </Link>
-                  </Button>
-                  <Button size="icon" variant="ghost" asChild>
-                    <Link
-                      prefetch={false}
-                      href={"/admin/titles/" + movie.id + "/edit"}
-                      aria-label={"Изменить · " + movie.name}
-                      title="Изменить"
-                    >
-                      <Pencil />
-                    </Link>
-                  </Button>
+                  <Hint label="Открыть на сайте">
+                    <Button size="icon" variant="ghost" asChild>
+                      <Link
+                        prefetch={false}
+                        href={"/titles/" + movie.id}
+                        aria-label={"Открыть на сайте · " + movie.name}
+                      >
+                        <ArrowUpRight />
+                      </Link>
+                    </Button>
+                  </Hint>
+                  <Hint label="Изменить">
+                    <Button size="icon" variant="ghost" asChild>
+                      <Link
+                        prefetch={false}
+                        href={"/admin/titles/" + movie.id + "/edit"}
+                        aria-label={"Изменить · " + movie.name}
+                      >
+                        <Pencil />
+                      </Link>
+                    </Button>
+                  </Hint>
                 </div>
               </td>
             </tr>

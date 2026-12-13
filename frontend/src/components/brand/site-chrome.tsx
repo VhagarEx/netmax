@@ -25,7 +25,7 @@ const account = [
   ["/login", "Войти"],
   ["/register", "Регистрация"],
 ] as const;
-const mine = ["/library", "Моё"] as const;
+const mine = ["/library", "Избранное"] as const;
 type Props = { onNavigate?: (href: string) => void; active?: string };
 export function Header({ onNavigate, active }: Props) {
   const user = useViewer().user;

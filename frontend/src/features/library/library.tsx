@@ -16,7 +16,7 @@ export function Library() {
   return (
     <div className="shell">
       <div className="mx-auto max-w-[1500px] pt-8 md:pt-12">
-        <h1 className="type-page mb-6">Мой список</h1>
+        <h1 className="type-page mb-6">Избранное</h1>
         {entries.length > 0 && (
           <div className="mb-7 flex flex-wrap gap-2">
             {Object.entries({ all: "Все", ...labels }).map(([key, label]) => (
@@ -77,11 +77,11 @@ export function Library() {
               </span>
             </div>
             <h2 className="type-section">
-              {user ? "Список пока пуст" : "Сохраняй фильмы на потом"}
+              {user ? "В избранном пока пусто" : "Сохраняй фильмы на потом"}
             </h2>
             <p className="mt-2 mb-6 max-w-sm text-pretty text-muted-foreground">
               {user
-                ? "Нажми «В мой список» на странице фильма, чтобы вернуться к нему позже."
+                ? "Нажми «В избранное» на странице фильма, чтобы вернуться к нему позже."
                 : "Войди, чтобы собрать свою подборку и отмечать просмотренные фильмы."}
             </p>
             <Button asChild>

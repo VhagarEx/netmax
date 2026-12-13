@@ -1,4 +1,12 @@
 "use client";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Hint } from "@/components/ui/tooltip";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -29,12 +37,12 @@ function useMutation() {
         );
         return;
       }
-      if (response.status === 409) toast.info("Уже в списке");
+      if (response.status === 409) toast.info("Уже в избранном");
       else if (!response.ok) throw new Error();
       else toast.success(message);
       start(() => router.refresh());
     } catch {
-      toast.error("Не удалось обновить список. Попробуй ещё раз.");
+      toast.error("Не удалось обновить избранное. Попробуй ещё раз.");
     } finally {
       setBusy(false);
     }
@@ -49,7 +57,7 @@ export function SaveMovie({ titleId }: { titleId: number }) {
     return (
       <Button asChild variant="glass">
         <Link href={"/login?next=/titles/" + titleId}>
-          <Plus />В мой список
+          <Plus />В избранное
         </Link>
       </Button>
     );
@@ -57,7 +65,7 @@ export function SaveMovie({ titleId }: { titleId: number }) {
     return (
       <Button asChild variant="glass">
         <Link href="/library">
-          <Check />В списке
+          <Check />В избранном
         </Link>
       </Button>
     );
@@ -74,7 +82,7 @@ export function SaveMovie({ titleId }: { titleId: number }) {
         )
       }
     >
-      <Plus />В мой список
+      <Plus />В избранное
     </Button>
   );
 }
@@ -90,31 +98,38 @@ export function EntryControls({
   const path = (admin ? "/all/" : "/") + entry.id;
   return (
     <div className="flex items-center gap-1">
-      <select
-        className="h-11 min-w-0 flex-1 rounded-control border border-input bg-surface px-2 text-sm"
+      <Select
         disabled={busy}
-        aria-label={"Статус · " + entry.title.name}
         value={entry.status}
-        onChange={(event) =>
-          run(path, "PATCH", { status: event.target.value }, "Статус изменён")
+        onValueChange={(status) =>
+          run(path, "PATCH", { status }, "Статус изменён")
         }
       >
-        <option value="planned">{labels.planned}</option>
-        <option value="watched">{labels.watched}</option>
-      </select>
-      {!admin && (
-        <Button
-          disabled={busy}
-          variant="ghost"
-          size="icon"
-          aria-label={"Удалить из списка · " + entry.title.name}
-          title="Удалить из списка"
-          onClick={() =>
-            run(path, "DELETE", undefined, "Фильм удалён из списка")
-          }
+        <SelectTrigger
+          aria-label={"Статус · " + entry.title.name}
+          className="min-w-0 flex-1 px-2 data-[size=default]:h-11"
         >
-          <Trash2 />
-        </Button>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent position="popper">
+          <SelectItem value="planned">{labels.planned}</SelectItem>
+          <SelectItem value="watched">{labels.watched}</SelectItem>
+        </SelectContent>
+      </Select>
+      {!admin && (
+        <Hint label="Удалить из избранного">
+          <Button
+            disabled={busy}
+            variant="ghost"
+            size="icon"
+            aria-label={"Удалить из избранного · " + entry.title.name}
+            onClick={() =>
+              run(path, "DELETE", undefined, "Фильм удалён из избранного")
+            }
+          >
+            <Trash2 />
+          </Button>
+        </Hint>
       )}
     </div>
   );

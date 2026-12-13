@@ -1,4 +1,5 @@
 "use client";
+import { Hint } from "@/components/ui/tooltip";
 import { useViewer } from "@/features/auth/viewer";
 import { useState } from "react";
 import Link from "next/link";
@@ -44,14 +45,15 @@ export function Artwork({
 }
 export function Rating({ value }: { value: number }) {
   return (
-    <span
-      title="Рейтинг IMDb"
-      className="inline-flex items-center gap-1.5 font-semibold tabular-nums"
-    >
-      <Star className="size-4 fill-current text-rating" aria-hidden />
-      <span className="sr-only">IMDb</span>
-      {value.toFixed(1)}
-    </span>
+    <Hint label="Рейтинг IMDb">
+      <span
+        className="inline-flex items-center gap-1.5 font-semibold tabular-nums"
+      >
+        <Star className="size-4 fill-current text-rating" aria-hidden />
+        <span className="sr-only">IMDb</span>
+        {value.toFixed(1)}
+      </span>
+    </Hint>
   );
 }
 export function TitleMetadata({ movie }: { movie: Movie }) {
@@ -121,7 +123,7 @@ function Card({
         {(saved || (linked && inLibrary)) && (
           <span className="absolute top-2 right-2 rounded-full bg-glass p-1.5">
             <Check className="size-4" />
-            <span className="sr-only">В списке</span>
+            <span className="sr-only">В избранном</span>
           </span>
         )}
         {interactive && (

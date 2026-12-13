@@ -53,4 +53,13 @@ function TooltipContent({
   );
 }
 
+export function Hint({ label, children }: { label: string; children: React.ReactElement }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent sideOffset={5}>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };

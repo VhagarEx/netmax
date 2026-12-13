@@ -166,7 +166,7 @@ export function Patterns() {
             <DialogContent>
               <DialogTitle>Режим предпросмотра</DialogTitle>
               <DialogDescription>
-                Изменения списка действуют до перезагрузки страницы.
+                Изменения в избранном действуют до перезагрузки страницы.
               </DialogDescription>
               <DialogClose asChild>
                 <Button>Понятно</Button>
@@ -234,9 +234,9 @@ export function Patterns() {
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="saved">
-            <AccordionTrigger>Где посмотреть мой список?</AccordionTrigger>
+            <AccordionTrigger>Где посмотреть избранное?</AccordionTrigger>
             <AccordionContent>
-              Нажмите «В список» в витрине, затем откройте «Мой список» в
+              Нажмите «В избранное» в витрине, затем откройте «Избранное» в
               поиске.
             </AccordionContent>
           </AccordionItem>
