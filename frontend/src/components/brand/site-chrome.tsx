@@ -19,7 +19,6 @@ import {
 const browse = [
   ["/", "Главная"],
   ["/catalog", "Каталог"],
-  ["/#collections", "Подборки"],
 ] as const;
 const account = [
   ["/login", "Войти"],
